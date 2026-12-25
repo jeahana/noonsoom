@@ -1,0 +1,146 @@
+package com.noonsoom.app.core.datastore
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.noonsoom.app.core.model.AnimalCharacter
+import com.noonsoom.app.core.model.BlinkConfig
+import com.noonsoom.app.core.model.OverlayEdge
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private val Context.noonsoomDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "noonsoom_preferences"
+)
+
+@Singleton
+class UserPreferencesRepository @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    private object Keys {
+        val IS_SERVICE_ENABLED = booleanPreferencesKey("is_service_enabled")
+        val BLINK_INTERVAL_MINUTES = intPreferencesKey("blink_interval_minutes")
+        val NUDGE_INTERVAL_MINUTES = intPreferencesKey("nudge_interval_minutes")
+        val OVERLAY_EDGE = stringPreferencesKey("overlay_edge")
+        val OVERLAY_VERTICAL_POSITION = floatPreferencesKey("overlay_vertical_position")
+        val OVERLAY_SCALE = floatPreferencesKey("overlay_scale")
+        val OVERLAY_ALPHA = floatPreferencesKey("overlay_alpha")
+        val OVERLAY_PADDING_TOP_DP = intPreferencesKey("overlay_padding_top_dp")
+        val OVERLAY_PADDING_BOTTOM_DP = intPreferencesKey("overlay_padding_bottom_dp")
+        val OVERLAY_PADDING_LEFT_DP = intPreferencesKey("overlay_padding_left_dp")
+        val OVERLAY_PADDING_RIGHT_DP = intPreferencesKey("overlay_padding_right_dp")
+        val ANIMAL_CHARACTER = stringPreferencesKey("animal_character")
+        val GRACE_PERIOD_SECONDS = intPreferencesKey("grace_period_seconds")
+        val DND_ENABLED = booleanPreferencesKey("dnd_enabled")
+        val DND_START_MINUTES = intPreferencesKey("dnd_start_minutes")
+        val DND_END_MINUTES = intPreferencesKey("dnd_end_minutes")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+    }
+
+    val blinkConfigFlow: Flow<BlinkConfig> = context.noonsoomDataStore.data.map { prefs ->
+        BlinkConfig(
+            isServiceEnabled = prefs[Keys.IS_SERVICE_ENABLED] ?: true,
+            blinkIntervalMinutes = (prefs[Keys.BLINK_INTERVAL_MINUTES] ?: 5).coerceIn(1, 20),
+            nudgeIntervalMinutes = prefs[Keys.NUDGE_INTERVAL_MINUTES] ?: 20,
+            overlayEdge = OverlayEdge.fromName(prefs[Keys.OVERLAY_EDGE]),
+            overlayVerticalPosition = (prefs[Keys.OVERLAY_VERTICAL_POSITION] ?: 0.45f).coerceIn(0.2f, 0.8f),
+            overlayScale = (prefs[Keys.OVERLAY_SCALE] ?: 1.0f).coerceIn(0.7f, 2.0f),
+            overlayAlpha = (prefs[Keys.OVERLAY_ALPHA] ?: 1.0f).coerceIn(0.4f, 1.0f),
+            overlayPaddingTopDp = (prefs[Keys.OVERLAY_PADDING_TOP_DP] ?: 0).coerceIn(0, 64),
+            overlayPaddingBottomDp = (prefs[Keys.OVERLAY_PADDING_BOTTOM_DP] ?: 0).coerceIn(0, 64),
+            overlayPaddingLeftDp = (prefs[Keys.OVERLAY_PADDING_LEFT_DP] ?: 5).coerceIn(0, 64),
+            overlayPaddingRightDp = (prefs[Keys.OVERLAY_PADDING_RIGHT_DP] ?: 5).coerceIn(0, 64),
+            animalCharacter = AnimalCharacter.fromName(prefs[Keys.ANIMAL_CHARACTER]),
+            gracePeriodSeconds = prefs[Keys.GRACE_PERIOD_SECONDS] ?: 30,
+            dndEnabled = prefs[Keys.DND_ENABLED] ?: false,
+            dndStartMinutes = prefs[Keys.DND_START_MINUTES] ?: (23 * 60),
+            dndEndMinutes = prefs[Keys.DND_END_MINUTES] ?: (7 * 60),
+            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false
+        )
+    }
+
+    suspend fun setServiceEnabled(enabled: Boolean) {
+        context.noonsoomDataStore.edit { it[Keys.IS_SERVICE_ENABLED] = enabled }
+    }
+
+    suspend fun setBlinkIntervalMinutes(minutes: Int) {
+        context.noonsoomDataStore.edit { it[Keys.BLINK_INTERVAL_MINUTES] = minutes.coerceIn(1, 20) }
+    }
+
+    suspend fun setNudgeIntervalMinutes(minutes: Int) {
+        context.noonsoomDataStore.edit { it[Keys.NUDGE_INTERVAL_MINUTES] = minutes.coerceIn(5, 120) }
+    }
+
+    suspend fun setOverlayEdge(edge: OverlayEdge) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_EDGE] = edge.name }
+    }
+
+    suspend fun setOverlayVerticalPosition(position: Float) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_VERTICAL_POSITION] = position.coerceIn(0.2f, 0.8f) }
+    }
+
+    suspend fun setOverlayScale(scale: Float) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_SCALE] = scale.coerceIn(0.7f, 2.0f) }
+    }
+
+    suspend fun setOverlayAlpha(alpha: Float) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_ALPHA] = alpha.coerceIn(0.4f, 1.0f) }
+    }
+
+    suspend fun setOverlayPaddingTop(dp: Int) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_PADDING_TOP_DP] = dp.coerceIn(0, 64) }
+    }
+
+    suspend fun setOverlayPaddingBottom(dp: Int) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_PADDING_BOTTOM_DP] = dp.coerceIn(0, 64) }
+    }
+
+    suspend fun setOverlayPaddingLeft(dp: Int) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_PADDING_LEFT_DP] = dp.coerceIn(0, 64) }
+    }
+
+    suspend fun setOverlayPaddingRight(dp: Int) {
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_PADDING_RIGHT_DP] = dp.coerceIn(0, 64) }
+    }
+
+    suspend fun resetOverlayPadding() {
+        context.noonsoomDataStore.edit {
+            it[Keys.OVERLAY_PADDING_TOP_DP] = 0
+            it[Keys.OVERLAY_PADDING_BOTTOM_DP] = 0
+            it[Keys.OVERLAY_PADDING_LEFT_DP] = 5
+            it[Keys.OVERLAY_PADDING_RIGHT_DP] = 5
+        }
+    }
+
+    suspend fun setAnimalCharacter(character: AnimalCharacter) {
+        context.noonsoomDataStore.edit { it[Keys.ANIMAL_CHARACTER] = character.name }
+    }
+
+    suspend fun setGracePeriodSeconds(seconds: Int) {
+        context.noonsoomDataStore.edit { it[Keys.GRACE_PERIOD_SECONDS] = seconds.coerceIn(5, 300) }
+    }
+
+    suspend fun setDndEnabled(enabled: Boolean) {
+        context.noonsoomDataStore.edit { it[Keys.DND_ENABLED] = enabled }
+    }
+
+    suspend fun setDndWindow(startMinutes: Int, endMinutes: Int) {
+        context.noonsoomDataStore.edit {
+            it[Keys.DND_START_MINUTES] = startMinutes.coerceIn(0, 24 * 60 - 1)
+            it[Keys.DND_END_MINUTES] = endMinutes.coerceIn(0, 24 * 60 - 1)
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.noonsoomDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+}

@@ -1,0 +1,30 @@
+package com.noonsoom.app.core.model
+
+data class BlinkConfig(
+    val isServiceEnabled: Boolean = true,
+    val blinkIntervalMinutes: Int = 5,
+    val nudgeIntervalMinutes: Int = 20,
+    val overlayEdge: OverlayEdge = OverlayEdge.RIGHT,
+    val overlayVerticalPosition: Float = 0.45f,
+    val overlayScale: Float = 1.0f,
+    val overlayAlpha: Float = 1.0f,
+    val overlayPaddingTopDp: Int = 0,
+    val overlayPaddingBottomDp: Int = 0,
+    val overlayPaddingLeftDp: Int = 5,
+    val overlayPaddingRightDp: Int = 5,
+    val animalCharacter: AnimalCharacter = AnimalCharacter.CAT,
+    val gracePeriodSeconds: Int = 30,
+    val dndEnabled: Boolean = false,
+    val dndStartMinutes: Int = 23 * 60, // 23:00
+    val dndEndMinutes: Int = 7 * 60,    // 07:00
+    val onboardingCompleted: Boolean = false
+) {
+    fun isWithinDnd(currentMinutesOfDay: Int): Boolean {
+        if (!dndEnabled) return false
+        return if (dndStartMinutes <= dndEndMinutes) {
+            currentMinutesOfDay in dndStartMinutes until dndEndMinutes
+        } else {
+            currentMinutesOfDay >= dndStartMinutes || currentMinutesOfDay < dndEndMinutes
+        }
+    }
+}

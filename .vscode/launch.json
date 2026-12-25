@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Emulator: Debug",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/.vscode/scripts/run-emulator.mjs",
+      "args": ["debug"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Emulator: Release",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/.vscode/scripts/run-emulator.mjs",
+      "args": ["release"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
+  ]
+}
