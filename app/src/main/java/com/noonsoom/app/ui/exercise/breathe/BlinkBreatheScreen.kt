@@ -46,15 +46,17 @@ fun BlinkBreatheScreen(
     onBack: () -> Unit,
     viewModel: ExerciseSessionViewModel = hiltViewModel()
 ) {
-    val character by viewModel.selectedCharacter.collectAsStateWithLifecycle()
-    val totalCycles = 7 // 4초 × 7 + 마무리 2초 ≈ 30초
+    val config by viewModel.config.collectAsStateWithLifecycle()
+    val character = config.animalCharacter
+    val durationSec = config.breatheDurationSeconds
+    val totalCycles = (durationSec / 4).coerceAtLeast(1)
     var currentCycle by remember { mutableIntStateOf(0) }
     var guideText by remember { mutableStateOf("편안하게 숨을 내쉬며 준비하세요") }
     var isDone by remember { mutableStateOf(false) }
 
     val blinkAnim = remember { Animatable(0f) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(durationSec) {
         delay(800L)
         for (cycle in 1..totalCycles) {
             currentCycle = cycle
@@ -70,12 +72,12 @@ fun BlinkBreatheScreen(
             delay(1700L)
         }
         isDone = true
-        guideText = "30초 눈숨 스트레칭 완료!"
+        guideText = "${durationSec}초 눈숨 스트레칭 완료!"
         viewModel.haptic.pulseComplete()
         viewModel.sound.playCompleteCue()
         viewModel.saveSession(
             type = ExerciseType.BLINK_BREATHE,
-            durationSeconds = 30,
+            durationSeconds = durationSec,
             primaryMetric = 100f,
             detailJson = """{"character":"${character.name}","cycles":$totalCycles}"""
         )
@@ -84,7 +86,7 @@ fun BlinkBreatheScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("30초 눈숨 스트레칭") },
+                title = { Text("눈숨 스트레칭 (${durationSec}초)") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "뒤로")

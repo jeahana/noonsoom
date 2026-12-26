@@ -6,6 +6,7 @@ import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -50,11 +51,14 @@ class SoundWavePlayer @Inject constructor() {
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
 
-                track.write(samples, 0, samples.size)
-                track.play()
-                Thread.sleep(durationMs.toLong() + 40L)
-                track.stop()
-                track.release()
+                try {
+                    track.write(samples, 0, samples.size)
+                    track.play()
+                    delay(durationMs.toLong() + 40L)
+                } finally {
+                    runCatching { track.stop() }
+                    runCatching { track.release() }
+                }
             }
         }
     }
@@ -64,7 +68,7 @@ class SoundWavePlayer @Inject constructor() {
     fun playCompleteCue() {
         scope.launch {
             playSoftWave(frequencyHz = 523.25, durationMs = 180)
-            Thread.sleep(160L)
+            delay(160L)
             playSoftWave(frequencyHz = 659.25, durationMs = 260)
         }
     }

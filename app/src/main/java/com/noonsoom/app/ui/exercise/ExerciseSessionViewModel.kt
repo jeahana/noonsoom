@@ -7,6 +7,7 @@ import com.noonsoom.app.core.datastore.UserPreferencesRepository
 import com.noonsoom.app.core.feedback.HapticFeedbackManager
 import com.noonsoom.app.core.feedback.SoundWavePlayer
 import com.noonsoom.app.core.model.AnimalCharacter
+import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.ExerciseType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,10 +20,17 @@ import javax.inject.Inject
 @HiltViewModel
 class ExerciseSessionViewModel @Inject constructor(
     private val exerciseRepository: ExerciseRepository,
-    preferencesRepository: UserPreferencesRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     val haptic: HapticFeedbackManager,
     val sound: SoundWavePlayer
 ) : ViewModel() {
+
+    val config: StateFlow<BlinkConfig> = preferencesRepository.blinkConfigFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = BlinkConfig()
+        )
 
     val selectedCharacter: StateFlow<AnimalCharacter> = preferencesRepository.blinkConfigFlow
         .map { it.animalCharacter }
@@ -31,6 +39,22 @@ class ExerciseSessionViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000L),
             initialValue = AnimalCharacter.CAT
         )
+
+    fun setFocusShiftSets(sets: Int) = viewModelScope.launch {
+        preferencesRepository.setFocusShiftSets(sets)
+    }
+
+    fun setPursuitDurationSeconds(seconds: Int) = viewModelScope.launch {
+        preferencesRepository.setPursuitDurationSeconds(seconds)
+    }
+
+    fun setBreatheDurationSeconds(seconds: Int) = viewModelScope.launch {
+        preferencesRepository.setBreatheDurationSeconds(seconds)
+    }
+
+    fun resetExerciseSettings() = viewModelScope.launch {
+        preferencesRepository.resetExerciseSettings()
+    }
 
     fun saveSession(
         type: ExerciseType,

@@ -1,12 +1,23 @@
 package com.noonsoom.app.core.database
 
 import com.noonsoom.app.core.model.ExerciseType
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.isActive
+import java.time.Duration
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class ExerciseRepository @Inject constructor(
     private val sessionDao: ExerciseSessionDao,
@@ -16,12 +27,29 @@ class ExerciseRepository @Inject constructor(
 
     fun todayKey(): String = LocalDate.now().format(dateFormatter)
 
-    fun observeTodayUsage(): Flow<DailyUsageEntity?> = dailyUsageDao.observeByDate(todayKey())
+    private fun observeCurrentDateFlow(): Flow<LocalDate> = flow {
+        while (currentCoroutineContext().isActive) {
+            val zone = ZoneId.systemDefault()
+            val now = ZonedDateTime.now(zone)
+            val today = now.toLocalDate()
+            emit(today)
 
-    fun observeDailyUsage(days: Int): Flow<List<DailyUsageEntity>> {
-        val since = LocalDate.now().minusDays((days - 1).coerceAtLeast(0).toLong()).format(dateFormatter)
-        return dailyUsageDao.observeSinceDate(since)
-    }
+            val nextMidnight = today.plusDays(1).atStartOfDay(zone)
+            val delayMs = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1000L)
+            delay(delayMs)
+        }
+    }.distinctUntilChanged()
+
+    fun observeTodayUsage(): Flow<DailyUsageEntity?> =
+        observeCurrentDateFlow().flatMapLatest { date ->
+            dailyUsageDao.observeByDate(date.format(dateFormatter))
+        }
+
+    fun observeDailyUsage(days: Int): Flow<List<DailyUsageEntity>> =
+        observeCurrentDateFlow().flatMapLatest { date ->
+            val since = date.minusDays((days - 1).coerceAtLeast(0).toLong()).format(dateFormatter)
+            dailyUsageDao.observeSinceDate(since)
+        }
 
     fun observeSessionsSinceDays(days: Int): Flow<List<ExerciseSessionEntity>> {
         val sinceMillis = System.currentTimeMillis() - days.toLong() * 24L * 60L * 60L * 1000L

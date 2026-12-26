@@ -22,9 +22,9 @@ enum class ExerciseType(
         metricUnit = "ms"
     ),
     BLINK_BREATHE(
-        title = "30초 눈숨 스트레칭",
+        title = "눈숨 스트레칭",
         subtitle = "동물 캐릭터와 함께 천천히 눈을 감고 뜨며 안구를 촉촉하게 쉬어줍니다.",
-        durationLabel = "30초",
+        durationLabel = "60초",
         metricLabel = "완료율",
         metricUnit = "%"
     );

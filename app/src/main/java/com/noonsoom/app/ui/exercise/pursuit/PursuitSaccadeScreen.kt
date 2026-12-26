@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.core.model.PursuitPattern
 import com.noonsoom.app.ui.exercise.ExerciseSessionViewModel
@@ -68,7 +69,8 @@ fun PursuitSaccadeScreen(
         }
     }
 
-    val durationSec = 60
+    val config by viewModel.config.collectAsStateWithLifecycle()
+    val durationSec = config.pursuitDurationSeconds
     var selectedPattern by remember { mutableStateOf(PursuitPattern.LEMNISCATE) }
     var isRunning by remember { mutableStateOf(false) }
     var isDone by remember { mutableStateOf(false) }
@@ -212,7 +214,7 @@ fun PursuitSaccadeScreen(
                     onClick = { isRunning = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("1분 추적 시작")
+                    Text("${durationSec}초 추적 시작")
                 }
             }
         } else if (isDone) {

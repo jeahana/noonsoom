@@ -1,28 +1,21 @@
 package com.noonsoom.app.ui.exercise.focus
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -33,7 +26,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,13 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.ui.exercise.ExerciseSessionViewModel
 import kotlinx.coroutines.delay
@@ -71,80 +63,101 @@ fun FocusShiftScreen(
     onBack: () -> Unit,
     viewModel: ExerciseSessionViewModel = hiltViewModel()
 ) {
-    val totalSets = 6
-    val phaseDurationSec = 15
+    val config by viewModel.config.collectAsStateWithLifecycle()
+    val totalSets = config.focusShiftSets
+    val nearHitsRequired = 2
+    val farDurationSec = 5
 
     var currentSet by remember { mutableIntStateOf(1) }
     var phase by remember { mutableStateOf(FocusPhase.NEAR) }
-    var remainingSec by remember { mutableIntStateOf(phaseDurationSec) }
+    var nearHitsInSet by remember { mutableIntStateOf(0) }
+    var remainingSec by remember { mutableIntStateOf(farDurationSec) }
 
     var targetDirection by remember { mutableStateOf(LandoltDirection.entries.random()) }
+    val sessionStartMs = remember { System.currentTimeMillis() }
     var ringShownAtMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var totalAnswers by remember { mutableIntStateOf(0) }
     var correctAnswers by remember { mutableIntStateOf(0) }
     var totalResponseMs by remember { mutableLongStateOf(0L) }
+    var wrongHint by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
 
-    var dragAccumX by remember { mutableFloatStateOf(0f) }
-    var dragAccumY by remember { mutableFloatStateOf(0f) }
-
-    fun submitAnswer(chosen: LandoltDirection) {
+    fun handleRingTap(tapOffset: Offset, boxWidth: Float, boxHeight: Float) {
         if (phase != FocusPhase.NEAR) return
+        val dx = tapOffset.x - boxWidth / 2f
+        val dy = tapOffset.y - boxHeight / 2f
+        val chosen = if (abs(dx) >= abs(dy)) {
+            if (dx >= 0f) LandoltDirection.RIGHT else LandoltDirection.LEFT
+        } else {
+            if (dy >= 0f) LandoltDirection.DOWN else LandoltDirection.UP
+        }
+
         val now = System.currentTimeMillis()
         totalAnswers++
         totalResponseMs += (now - ringShownAtMs).coerceIn(50L, 15000L)
+
         if (chosen == targetDirection) {
             correctAnswers++
+            wrongHint = false
             viewModel.haptic.pulseSingle()
+            nearHitsInSet++
+            if (nearHitsInSet >= nearHitsRequired) {
+                phase = FocusPhase.FAR
+            } else {
+                val nextChoices = LandoltDirection.entries.filter { it != targetDirection }
+                targetDirection = nextChoices[Random.nextInt(nextChoices.size)]
+                ringShownAtMs = now
+            }
+        } else {
+            wrongHint = true
         }
-        val nextChoices = LandoltDirection.entries.filter { it != targetDirection }
-        targetDirection = nextChoices[Random.nextInt(nextChoices.size)]
-        ringShownAtMs = now
     }
 
     LaunchedEffect(currentSet, phase) {
-        if (phase == FocusPhase.DONE) {
-            if (!saved) {
-                saved = true
-                val accuracy = if (totalAnswers > 0) (correctAnswers * 100f / totalAnswers) else 100f
-                val avgMs = if (totalAnswers > 0) (totalResponseMs / totalAnswers) else 0L
-                viewModel.haptic.pulseComplete()
-                viewModel.sound.playCompleteCue()
-                viewModel.saveSession(
-                    type = ExerciseType.FOCUS_SHIFT,
-                    durationSeconds = totalSets * phaseDurationSec * 2,
-                    primaryMetric = accuracy,
-                    detailJson = """{"correct":$correctAnswers,"total":$totalAnswers,"avgResponseMs":$avgMs}"""
-                )
+        when (phase) {
+            FocusPhase.DONE -> {
+                if (!saved) {
+                    saved = true
+                    val accuracy = if (totalAnswers > 0) (correctAnswers * 100f / totalAnswers) else 100f
+                    val avgMs = if (totalAnswers > 0) (totalResponseMs / totalAnswers) else 0L
+                    val elapsedSec = ((System.currentTimeMillis() - sessionStartMs) / 1000L).toInt().coerceAtLeast(1)
+                    viewModel.haptic.pulseComplete()
+                    viewModel.sound.playCompleteCue()
+                    viewModel.saveSession(
+                        type = ExerciseType.FOCUS_SHIFT,
+                        durationSeconds = elapsedSec,
+                        primaryMetric = accuracy,
+                        detailJson = """{"correct":$correctAnswers,"total":$totalAnswers,"avgResponseMs":$avgMs}"""
+                    )
+                }
             }
-            return@LaunchedEffect
-        }
 
-        if (phase == FocusPhase.FAR) {
-            viewModel.haptic.pulsePhaseTransition()
-            viewModel.sound.playFarCue()
-        } else {
-            ringShownAtMs = System.currentTimeMillis()
-            if (currentSet > 1) {
+            FocusPhase.NEAR -> {
+                nearHitsInSet = 0
+                wrongHint = false
+                ringShownAtMs = System.currentTimeMillis()
+                if (currentSet > 1) {
+                    val nextChoices = LandoltDirection.entries.filter { it != targetDirection }
+                    targetDirection = nextChoices[Random.nextInt(nextChoices.size)]
+                    viewModel.haptic.pulsePhaseTransition()
+                    viewModel.sound.playNearCue()
+                }
+            }
+
+            FocusPhase.FAR -> {
                 viewModel.haptic.pulsePhaseTransition()
-                viewModel.sound.playNearCue()
-            }
-        }
-
-        remainingSec = phaseDurationSec
-        while (remainingSec > 0) {
-            delay(1000L)
-            remainingSec--
-        }
-
-        if (phase == FocusPhase.NEAR) {
-            phase = FocusPhase.FAR
-        } else {
-            if (currentSet < totalSets) {
-                currentSet++
-                phase = FocusPhase.NEAR
-            } else {
-                phase = FocusPhase.DONE
+                viewModel.sound.playFarCue()
+                remainingSec = farDurationSec
+                while (remainingSec > 0) {
+                    delay(1000L)
+                    remainingSec--
+                }
+                if (currentSet < totalSets) {
+                    currentSet++
+                    phase = FocusPhase.NEAR
+                } else {
+                    phase = FocusPhase.DONE
+                }
             }
         }
     }
@@ -207,15 +220,20 @@ fun FocusShiftScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = "${remainingSec}초 남음",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
 
                 if (phase == FocusPhase.NEAR) {
                     Text(
-                        text = "란돌트 고리(C)의 열린 방향을 스와이프하거나 버튼으로 선택하세요",
+                        text = if (wrongHint) {
+                            "열린 부분을 다시 터치하세요 (${nearHitsInSet + 1}/$nearHitsRequired)"
+                        } else {
+                            "고리의 열린 곳을 터치하세요 (${nearHitsInSet + 1}/$nearHitsRequired)"
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (wrongHint) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "열린 방향을 ${nearHitsRequired}번 터치하면 원거리 휴식(${farDurationSec}초)으로 넘어갑니다",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -225,29 +243,18 @@ fun FocusShiftScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .pointerInput(Unit) {
-                                detectDragGestures(
-                                    onDragStart = {
-                                        dragAccumX = 0f
-                                        dragAccumY = 0f
-                                    },
-                                    onDrag = { _, dragAmount ->
-                                        dragAccumX += dragAmount.x
-                                        dragAccumY += dragAmount.y
-                                    },
-                                    onDragEnd = {
-                                        val threshold = 40f
-                                        if (abs(dragAccumX) > abs(dragAccumY) && abs(dragAccumX) > threshold) {
-                                            submitAnswer(if (dragAccumX > 0) LandoltDirection.RIGHT else LandoltDirection.LEFT)
-                                        } else if (abs(dragAccumY) > threshold) {
-                                            submitAnswer(if (dragAccumY > 0) LandoltDirection.DOWN else LandoltDirection.UP)
-                                        }
-                                    }
-                                )
+                            .pointerInput(targetDirection) {
+                                detectTapGestures { offset ->
+                                    handleRingTap(
+                                        tapOffset = offset,
+                                        boxWidth = size.width.toFloat(),
+                                        boxHeight = size.height.toFloat()
+                                    )
+                                }
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Canvas(modifier = Modifier.size(160.dp)) {
+                        Canvas(modifier = Modifier.size(180.dp)) {
                             val strokePx = size.minDimension * 0.16f
                             val inset = strokePx / 2f
                             drawArc(
@@ -261,25 +268,12 @@ fun FocusShiftScreen(
                             )
                         }
                     }
-
-                    // 4방향 패드
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        FilledTonalIconButton(onClick = { submitAnswer(LandoltDirection.UP) }) {
-                            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "위")
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
-                            FilledTonalIconButton(onClick = { submitAnswer(LandoltDirection.LEFT) }) {
-                                Icon(Icons.Rounded.KeyboardArrowLeft, contentDescription = "왼쪽")
-                            }
-                            FilledTonalIconButton(onClick = { submitAnswer(LandoltDirection.RIGHT) }) {
-                                Icon(Icons.Rounded.KeyboardArrowRight, contentDescription = "오른쪽")
-                            }
-                        }
-                        FilledTonalIconButton(onClick = { submitAnswer(LandoltDirection.DOWN) }) {
-                            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "아래")
-                        }
-                    }
                 } else {
+                    Text(
+                        text = "${remainingSec}초 남음",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.weight(1f))
                     Card(
                         modifier = Modifier.fillMaxWidth(),

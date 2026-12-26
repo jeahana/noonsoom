@@ -44,6 +44,9 @@ class UserPreferencesRepository @Inject constructor(
         val DND_START_MINUTES = intPreferencesKey("dnd_start_minutes")
         val DND_END_MINUTES = intPreferencesKey("dnd_end_minutes")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val FOCUS_SHIFT_SETS = intPreferencesKey("focus_shift_sets")
+        val PURSUIT_DURATION_SECONDS = intPreferencesKey("pursuit_duration_seconds")
+        val BREATHE_DURATION_SECONDS = intPreferencesKey("breathe_duration_seconds")
     }
 
     val blinkConfigFlow: Flow<BlinkConfig> = context.noonsoomDataStore.data.map { prefs ->
@@ -64,7 +67,10 @@ class UserPreferencesRepository @Inject constructor(
             dndEnabled = prefs[Keys.DND_ENABLED] ?: false,
             dndStartMinutes = prefs[Keys.DND_START_MINUTES] ?: (23 * 60),
             dndEndMinutes = prefs[Keys.DND_END_MINUTES] ?: (7 * 60),
-            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false
+            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+            focusShiftSets = (prefs[Keys.FOCUS_SHIFT_SETS] ?: 8).coerceIn(7, 10),
+            pursuitDurationSeconds = (prefs[Keys.PURSUIT_DURATION_SECONDS] ?: 40).coerceIn(35, 55),
+            breatheDurationSeconds = (prefs[Keys.BREATHE_DURATION_SECONDS] ?: 60).coerceIn(50, 80)
         )
     }
 
@@ -142,5 +148,25 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.noonsoomDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    suspend fun setFocusShiftSets(sets: Int) {
+        context.noonsoomDataStore.edit { it[Keys.FOCUS_SHIFT_SETS] = sets.coerceIn(7, 10) }
+    }
+
+    suspend fun setPursuitDurationSeconds(seconds: Int) {
+        context.noonsoomDataStore.edit { it[Keys.PURSUIT_DURATION_SECONDS] = seconds.coerceIn(35, 55) }
+    }
+
+    suspend fun setBreatheDurationSeconds(seconds: Int) {
+        context.noonsoomDataStore.edit { it[Keys.BREATHE_DURATION_SECONDS] = seconds.coerceIn(50, 80) }
+    }
+
+    suspend fun resetExerciseSettings() {
+        context.noonsoomDataStore.edit {
+            it[Keys.FOCUS_SHIFT_SETS] = 8
+            it[Keys.PURSUIT_DURATION_SECONDS] = 40
+            it[Keys.BREATHE_DURATION_SECONDS] = 60
+        }
     }
 }

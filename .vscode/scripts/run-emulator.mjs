@@ -1,14 +1,16 @@
 import { execFileSync, spawn } from "node:child_process";
 import process from "node:process";
 
-const APP_ID = "com.noonsoom.app";
-const MAIN_ACTIVITY = `${APP_ID}/.MainActivity`;
+const BASE_PACKAGE = "com.noonsoom.app";
 const mode = (process.argv[2] || "debug").toLowerCase();
 
 if (mode !== "debug" && mode !== "release") {
   console.error(`Unsupported mode: "${mode}". Use "debug" or "release".`);
   process.exit(1);
 }
+
+const APP_ID = mode === "debug" ? `${BASE_PACKAGE}.debug` : BASE_PACKAGE;
+const MAIN_ACTIVITY = `${APP_ID}/${BASE_PACKAGE}.MainActivity`;
 
 const isWin = process.platform === "win32";
 const gradlew = isWin ? ".\\gradlew.bat" : "./gradlew";
@@ -99,7 +101,10 @@ async function main() {
   const gradleTask = mode === "release" ? "installRelease" : "installDebug";
 
   console.log(`[Gradle] Running ${gradleTask} on ${serial}...`);
-  await runInherited(gradlew, [gradleTask], { ANDROID_SERIAL: serial });
+  await runInherited(gradlew, [gradleTask, "--no-daemon"], {
+    ANDROID_SERIAL: serial,
+    GRADLE_OPTS: process.env.GRADLE_OPTS || "-Xmx128m -XX:+UseSerialGC",
+  });
 
   console.log(`[Launch] Starting ${MAIN_ACTIVITY} (${mode})...`);
   try {

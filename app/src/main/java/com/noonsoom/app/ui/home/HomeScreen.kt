@@ -140,8 +140,14 @@ fun HomeScreen(
         )
 
         ExerciseType.entries.forEach { type ->
+            val durationBadge = when (type) {
+                ExerciseType.FOCUS_SHIFT -> "${state.config.focusShiftSets}회"
+                ExerciseType.PURSUIT_SACCADE -> "${state.config.pursuitDurationSeconds}초"
+                ExerciseType.BLINK_BREATHE -> "${state.config.breatheDurationSeconds}초"
+            }
             QuickExerciseCard(
                 type = type,
+                durationBadge = durationBadge,
                 onClick = { onStartExercise(type) }
             )
         }
@@ -183,6 +189,7 @@ private fun SummaryMetricCard(
 @Composable
 private fun QuickExerciseCard(
     type: ExerciseType,
+    durationBadge: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -209,7 +216,7 @@ private fun QuickExerciseCard(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = type.durationLabel,
+                        text = durationBadge,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
