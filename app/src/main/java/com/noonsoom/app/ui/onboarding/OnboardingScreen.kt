@@ -41,11 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.ui.common.PermissionUtils
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
@@ -80,7 +82,6 @@ fun OnboardingScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // 온보딩 상단 캐릭터 주기적 깜박임 미리보기
     val blink = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -108,12 +109,12 @@ fun OnboardingScreen(
             )
 
             Text(
-                text = "눈숨에 오신 것을 환영해요",
+                text = stringResource(R.string.onb_welcome),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "화면을 오래 볼 때 가장자리에서 귀여운 동물 눈이 스르륵 나와\n자연스럽게 눈 깜박임을 도와드립니다.",
+                text = stringResource(R.string.onb_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -122,10 +123,10 @@ fun OnboardingScreen(
 
             PermissionCard(
                 icon = Icons.Rounded.Layers,
-                title = "다른 앱 위에 표시 (필수)",
-                description = "영상이나 메신저를 방해하지 않고 화면 가장자리에 동물 눈을 띄우기 위해 필요합니다.",
+                title = stringResource(R.string.onb_perm_overlay_title),
+                description = stringResource(R.string.onb_perm_overlay_desc),
                 granted = hasOverlay,
-                actionLabel = "권한 설정",
+                actionLabel = stringResource(R.string.onb_perm_overlay_btn),
                 onAction = {
                     context.startActivity(PermissionUtils.overlayPermissionIntent(context))
                 }
@@ -133,10 +134,10 @@ fun OnboardingScreen(
 
             PermissionCard(
                 icon = Icons.Rounded.Notifications,
-                title = "알림 표시 (권장)",
-                description = "백그라운드 케어 상태를 유지하고 알림에서 바로 일시정지할 수 있습니다.",
+                title = stringResource(R.string.onb_perm_notif_title),
+                description = stringResource(R.string.onb_perm_notif_desc),
                 granted = hasNotification,
-                actionLabel = "허용하기",
+                actionLabel = stringResource(R.string.onb_perm_notif_btn),
                 onAction = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -146,10 +147,10 @@ fun OnboardingScreen(
 
             PermissionCard(
                 icon = Icons.Rounded.BatteryChargingFull,
-                title = "배터리 최적화 예외 (권장)",
-                description = "화면 연속 사용 타이머가 절전 모드로 중단되지 않도록 보호합니다.",
+                title = stringResource(R.string.onb_perm_battery_title),
+                description = stringResource(R.string.onb_perm_battery_desc),
                 granted = hasBattery,
-                actionLabel = "예외 설정",
+                actionLabel = stringResource(R.string.onb_perm_battery_btn),
                 onAction = {
                     context.startActivity(PermissionUtils.batteryOptimizationIntent(context))
                 }
@@ -165,7 +166,11 @@ fun OnboardingScreen(
                     .height(52.dp)
             ) {
                 Text(
-                    text = if (hasOverlay) "눈숨 시작하기" else "오버레이 권한을 먼저 허용해 주세요",
+                    text = if (hasOverlay) {
+                        stringResource(R.string.onb_start_btn)
+                    } else {
+                        stringResource(R.string.onb_need_overlay)
+                    },
                     fontWeight = FontWeight.SemiBold
                 )
             }

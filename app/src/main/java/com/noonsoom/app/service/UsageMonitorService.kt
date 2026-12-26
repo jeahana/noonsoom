@@ -19,6 +19,7 @@ import com.noonsoom.app.R
 import com.noonsoom.app.core.database.ExerciseRepository
 import com.noonsoom.app.core.datastore.UserPreferencesRepository
 import com.noonsoom.app.core.model.BlinkConfig
+import com.noonsoom.app.ui.common.createLocalizedContext
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -69,9 +70,12 @@ class UsageMonitorService : LifecycleService() {
 
         lifecycleScope.launch {
             preferencesRepository.blinkConfigFlow.collectLatest { config ->
+                val languageChanged = currentConfig.appLanguage != config.appLanguage
                 currentConfig = config
                 if (!config.isServiceEnabled) {
                     stopSelf()
+                } else if (languageChanged) {
+                    updateNotification()
                 }
             }
         }
@@ -208,12 +212,17 @@ class UsageMonitorService : LifecycleService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val statusText = if (isPaused) "눈숨 케어 일시정지됨" else "화면 연속 사용을 조용히 지켜보는 중"
-        val actionLabel = if (isPaused) "재개" else "일시정지"
+        val localized = createLocalizedContext(currentConfig.appLanguage)
+        val statusText = localized.getString(
+            if (isPaused) R.string.notif_status_paused else R.string.notif_status_running
+        )
+        val actionLabel = localized.getString(
+            if (isPaused) R.string.notif_action_resume else R.string.notif_action_pause
+        )
 
         return NotificationCompat.Builder(this, NoonsoomApplication.MONITOR_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("눈숨 케어")
+            .setContentTitle(localized.getString(R.string.home_title))
             .setContentText(statusText)
             .setOngoing(true)
             .setSilent(true)

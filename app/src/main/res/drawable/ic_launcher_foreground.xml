@@ -1,30 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+
+    <!-- 아이콘 시안 1: 시그니처 냥이 눈·코 (108x108 Adaptive Safe Zone 중앙 정렬) -->
+    <group
+        android:translateX="21.36"
+        android:translateY="31.92"
+        android:scaleX="0.48"
+        android:scaleY="0.48">
+
+        <!-- 왼쪽 눈 + 화이트 할로 -->
+        <path
+            android:fillColor="#FF232726"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.6"
+            android:pathData="M28,45 C28,34 36,28 45,28 C54,28 59,35 59,45 C59,54 53,60 44,60 C35,60 28,54 28,45 Z" />
+        <path
+            android:strokeColor="#FF232726"
+            android:strokeWidth="2.6"
+            android:strokeLineCap="round"
+            android:pathData="M27,36 L21,32" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M38,34.8 A4.2,4.2 0 1,1 37.99,34.8 Z" />
+        <path
+            android:fillColor="#D9FFFFFF"
+            android:pathData="M48,47.2 A1.8,1.8 0 1,1 47.99,47.2 Z" />
+
+        <!-- 오른쪽 눈 + 화이트 할로 -->
+        <path
+            android:fillColor="#FF232726"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.6"
+            android:pathData="M108,45 C108,34 100,28 91,28 C82,28 77,35 77,45 C77,54 83,60 92,60 C101,60 108,54 108,45 Z" />
+        <path
+            android:strokeColor="#FF232726"
+            android:strokeWidth="2.6"
+            android:strokeLineCap="round"
+            android:pathData="M109,36 L115,32" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M88,34.8 A4.2,4.2 0 1,1 87.99,34.8 Z" />
+        <path
+            android:fillColor="#D9FFFFFF"
+            android:pathData="M98,47.2 A1.8,1.8 0 1,1 97.99,47.2 Z" />
+
+        <!-- 작은 코랄 분홍 삼각 코 -->
+        <path
+            android:fillColor="#FFF08377"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2.2"
+            android:strokeLineJoin="round"
+            android:pathData="M63,59 L73,59 L68,65.5 Z" />
+
+        <!-- 수염 4가닥 -->
+        <path
+            android:strokeColor="#B8FFFFFF"
+            android:strokeWidth="2.1"
+            android:strokeLineCap="round"
+            android:pathData="M11,49 L21,51 M12,57 L21,57 M125,49 L115,51 M124,57 L115,57" />
+    </group>
 </vector>

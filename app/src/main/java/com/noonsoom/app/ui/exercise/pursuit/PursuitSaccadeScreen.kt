@@ -40,12 +40,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.core.model.PursuitPattern
+import com.noonsoom.app.ui.common.descRes
+import com.noonsoom.app.ui.common.findActivity
+import com.noonsoom.app.ui.common.nameRes
 import com.noonsoom.app.ui.exercise.ExerciseSessionViewModel
 import kotlin.math.PI
 import kotlin.math.cos
@@ -58,7 +63,7 @@ fun PursuitSaccadeScreen(
     viewModel: ExerciseSessionViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = context.findActivity()
 
     // 가로 모드 전환 및 종료 시 원복
     DisposableEffect(activity) {
@@ -180,16 +185,16 @@ fun PursuitSaccadeScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                     Text(
-                        text = "안구 추적·도약 운동 (가로 모드)",
+                        text = stringResource(R.string.pursuit_landscape_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
-                    text = "고개를 고정한 채 눈으로만 타깃을 따라가세요. 타깃 중앙에 숫자가 깜짝 나타나면 화면 아무 곳이나 탭하세요.",
+                    text = stringResource(R.string.pursuit_guide),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -201,12 +206,12 @@ fun PursuitSaccadeScreen(
                         FilterChip(
                             selected = selectedPattern == pattern,
                             onClick = { selectedPattern = pattern },
-                            label = { Text(pattern.displayName) }
+                            label = { Text(stringResource(pattern.nameRes())) }
                         )
                     }
                 }
                 Text(
-                    text = selectedPattern.description,
+                    text = stringResource(selectedPattern.descRes()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -214,7 +219,7 @@ fun PursuitSaccadeScreen(
                     onClick = { isRunning = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("${durationSec}초 추적 시작")
+                    Text(stringResource(R.string.pursuit_start_btn, durationSec))
                 }
             }
         } else if (isDone) {
@@ -234,13 +239,13 @@ fun PursuitSaccadeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("추적 운동 완료!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text("패턴: ${selectedPattern.displayName}")
-                        Text("숫자 포착률: $catchRate% ($caughtFlashes / $totalFlashes)")
-                        Text("평균 반응속도: ${avgMs}ms")
+                        Text(stringResource(R.string.pursuit_done_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.pursuit_done_pattern, stringResource(selectedPattern.nameRes())))
+                        Text(stringResource(R.string.pursuit_done_catch, catchRate, caughtFlashes, totalFlashes))
+                        Text(stringResource(R.string.pursuit_done_reaction, avgMs))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = { isRunning = true }) { Text("다시 하기") }
-                            Button(onClick = onBack) { Text("종료") }
+                            Button(onClick = { isRunning = true }) { Text(stringResource(R.string.common_retry)) }
+                            Button(onClick = onBack) { Text(stringResource(R.string.common_exit)) }
                         }
                     }
                 }
@@ -304,10 +309,10 @@ fun PursuitSaccadeScreen(
                         isRunning = false
                         onBack()
                     }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "종료")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_exit))
                     }
                     Text(
-                        text = "${selectedPattern.displayName} · ${(durationSec - elapsedSec).toInt().coerceAtLeast(0)}초",
+                        text = "${stringResource(selectedPattern.nameRes())} · ${stringResource(R.string.unit_sec, (durationSec - elapsedSec).toInt().coerceAtLeast(0))}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)

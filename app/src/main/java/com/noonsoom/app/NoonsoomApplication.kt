@@ -16,10 +16,10 @@ class NoonsoomApplication : Application() {
     private fun createMonitorNotificationChannel() {
         val channel = NotificationChannel(
             MONITOR_CHANNEL_ID,
-            "눈숨 백그라운드 케어",
+            getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "연속 화면 사용 측정 및 눈 깜박임 오버레이 유지용 상주 알림"
+            description = getString(R.string.notif_channel_desc)
             setShowBadge(false)
         }
         val manager = getSystemService(NotificationManager::class.java)

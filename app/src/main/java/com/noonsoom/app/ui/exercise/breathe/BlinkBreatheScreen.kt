@@ -31,14 +31,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.ui.common.nameRes
 import com.noonsoom.app.ui.exercise.ExerciseSessionViewModel
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
 import kotlinx.coroutines.delay
+
+private enum class BreathePhase { READY, CLOSE, OPEN, DONE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,28 +56,25 @@ fun BlinkBreatheScreen(
     val durationSec = config.breatheDurationSeconds
     val totalCycles = (durationSec / 4).coerceAtLeast(1)
     var currentCycle by remember { mutableIntStateOf(0) }
-    var guideText by remember { mutableStateOf("편안하게 숨을 내쉬며 준비하세요") }
-    var isDone by remember { mutableStateOf(false) }
+    var breathePhase by remember { mutableStateOf(BreathePhase.READY) }
 
     val blinkAnim = remember { Animatable(0f) }
 
     LaunchedEffect(durationSec) {
+        breathePhase = BreathePhase.READY
         delay(800L)
         for (cycle in 1..totalCycles) {
             currentCycle = cycle
-            // 눈 꼭 감기 (2초)
-            guideText = "눈을 지그시 꼭 감으세요 (2초)"
+            breathePhase = BreathePhase.CLOSE
             viewModel.haptic.pulseSingle()
             blinkAnim.animateTo(1f, tween(300, easing = LinearEasing))
             delay(1700L)
 
-            // 힘 빼고 뜨기 (2초)
-            guideText = "힘을 빼고 부드럽게 뜨세요 (2초)"
+            breathePhase = BreathePhase.OPEN
             blinkAnim.animateTo(0f, tween(300, easing = LinearEasing))
             delay(1700L)
         }
-        isDone = true
-        guideText = "${durationSec}초 눈숨 스트레칭 완료!"
+        breathePhase = BreathePhase.DONE
         viewModel.haptic.pulseComplete()
         viewModel.sound.playCompleteCue()
         viewModel.saveSession(
@@ -83,13 +85,23 @@ fun BlinkBreatheScreen(
         )
     }
 
+    val isDone = breathePhase == BreathePhase.DONE
+    val guideText = when (breathePhase) {
+        BreathePhase.READY -> stringResource(R.string.breathe_ready)
+        BreathePhase.CLOSE -> stringResource(R.string.breathe_close)
+        BreathePhase.OPEN -> stringResource(R.string.breathe_open)
+        BreathePhase.DONE -> stringResource(R.string.breathe_done, durationSec)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("눈숨 스트레칭 (${durationSec}초)") },
+                title = {
+                    Text("${stringResource(R.string.ex_breathe_title)} (${stringResource(R.string.unit_sec, durationSec)})")
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -124,9 +136,9 @@ fun BlinkBreatheScreen(
 
             Text(
                 text = if (isDone) {
-                    "${character.displayName}와 함께 눈이 한결 촉촉해졌어요."
+                    stringResource(R.string.breathe_done_sub, stringResource(character.nameRes()))
                 } else {
-                    "반복 $currentCycle / $totalCycles"
+                    stringResource(R.string.breathe_cycle, currentCycle, totalCycles)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -145,11 +157,11 @@ fun BlinkBreatheScreen(
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("오늘의 눈운동 기록에 저장되었습니다.")
+                        Text(stringResource(R.string.breathe_saved))
                     }
                 }
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                    Text("돌아가기")
+                    Text(stringResource(R.string.common_done_back))
                 }
             }
         }

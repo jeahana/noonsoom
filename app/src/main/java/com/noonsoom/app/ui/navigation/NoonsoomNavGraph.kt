@@ -1,5 +1,6 @@
 package com.noonsoom.app.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,12 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.ui.exercise.ExerciseHubScreen
 import com.noonsoom.app.ui.exercise.breathe.BlinkBreatheScreen
@@ -48,15 +51,15 @@ object Routes {
 
 private data class BottomNavTab(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector
 )
 
 private val bottomTabs = listOf(
-    BottomNavTab(Routes.HOME, "홈", Icons.Rounded.Home),
-    BottomNavTab(Routes.EXERCISE, "눈운동", Icons.Rounded.RemoveRedEye),
-    BottomNavTab(Routes.STATS, "통계", Icons.Rounded.BarChart),
-    BottomNavTab(Routes.SETTINGS, "설정", Icons.Rounded.Settings)
+    BottomNavTab(Routes.HOME, R.string.nav_home, Icons.Rounded.Home),
+    BottomNavTab(Routes.EXERCISE, R.string.nav_exercise, Icons.Rounded.RemoveRedEye),
+    BottomNavTab(Routes.STATS, R.string.nav_stats, Icons.Rounded.BarChart),
+    BottomNavTab(Routes.SETTINGS, R.string.nav_settings, Icons.Rounded.Settings)
 )
 
 @Composable
@@ -94,8 +97,8 @@ fun NoonsoomNavGraph(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
+                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes)) }
                         )
                     }
                 }

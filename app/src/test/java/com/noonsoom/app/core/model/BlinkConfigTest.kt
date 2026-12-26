@@ -11,7 +11,7 @@ class BlinkConfigTest {
     fun nineAnimalCharactersAreDefinedInExpectedOrder() {
         val names = AnimalCharacter.entries.map { it.displayName }
         assertEquals(
-            listOf("베어", "냥이", "토끼", "멍이", "여우", "펭귄", "병아리", "부엉이", "판다"),
+            listOf("냥이", "토끼", "베어", "멍이", "여우", "펭귄", "병아리", "부엉이", "판다"),
             names
         )
     }

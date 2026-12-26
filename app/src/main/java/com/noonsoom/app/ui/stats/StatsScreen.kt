@@ -1,5 +1,7 @@
 package com.noonsoom.app.ui.stats
 
+import android.app.Activity
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -9,26 +11,41 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
 import com.noonsoom.app.core.database.ExerciseSessionEntity
 import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.ui.common.ProUpgradeDialog
+import com.noonsoom.app.ui.common.findActivity
+import com.noonsoom.app.ui.common.metricLabelRes
+import com.noonsoom.app.ui.common.titleRes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,6 +55,17 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val billingState by viewModel.billingState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val activity = context.findActivity()
+    var showProDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(billingState.statusMessage) {
+        val msg = billingState.statusMessage ?: return@LaunchedEffect
+        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        viewModel.clearBillingMessage()
+    }
+
     val totalBlinks = state.dailyUsage.sumOf { it.blinkTriggerCount }
     val totalExercises = state.dailyUsage.sumOf { it.completedExerciseCount }
 
@@ -49,18 +77,36 @@ fun StatsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "통계 & 기록",
+            text = stringResource(R.string.stats_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
-        // 기간 필터 (7일 / 30일)
+        // 기간 필터 (7일 무료 / 30일 Pro)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(7, 30).forEach { days ->
+                val isProLocked = days == 30 && !state.isProUnlocked
                 FilterChip(
                     selected = state.selectedDays == days,
-                    onClick = { viewModel.setDays(days) },
-                    label = { Text("최근 ${days}일") }
+                    onClick = {
+                        if (isProLocked) {
+                            showProDialog = true
+                        } else {
+                            viewModel.setDays(days)
+                        }
+                    },
+                    label = { Text(stringResource(R.string.stats_last_days, days)) },
+                    trailingIcon = if (isProLocked) {
+                        {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = "Pro",
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
         }
@@ -75,9 +121,9 @@ fun StatsScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("누적 깜박임 유도", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.stats_total_blinks), style = MaterialTheme.typography.labelMedium)
                     Text(
-                        "${totalBlinks}회",
+                        stringResource(R.string.unit_times, totalBlinks),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -89,9 +135,9 @@ fun StatsScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("눈운동 완료", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.stats_total_ex), style = MaterialTheme.typography.labelMedium)
                     Text(
-                        "${totalExercises}회",
+                        stringResource(R.string.unit_times, totalExercises),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -110,13 +156,13 @@ fun StatsScreen(
             FilterChip(
                 selected = state.selectedFilter == null,
                 onClick = { viewModel.setFilter(null) },
-                label = { Text("전체") }
+                label = { Text(stringResource(R.string.common_all)) }
             )
             ExerciseType.entries.forEach { type ->
                 FilterChip(
                     selected = state.selectedFilter == type,
                     onClick = { viewModel.setFilter(type) },
-                    label = { Text(type.title) }
+                    label = { Text(stringResource(type.titleRes())) }
                 )
             }
         }
@@ -128,7 +174,7 @@ fun StatsScreen(
         )
 
         Text(
-            text = "최근 세션 (${state.sessions.size})",
+            text = stringResource(R.string.stats_recent_sessions, state.sessions.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
@@ -139,7 +185,7 @@ fun StatsScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Text(
-                    text = "아직 기록된 눈운동 세션이 없습니다.",
+                    text = stringResource(R.string.stats_empty),
                     modifier = Modifier.padding(18.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -149,6 +195,23 @@ fun StatsScreen(
                 SessionRowCard(session = session)
             }
         }
+    }
+
+    if (showProDialog) {
+        ProUpgradeDialog(
+            formattedPrice = billingState.formattedPrice,
+            onPurchase = {
+                showProDialog = false
+                if (activity != null) {
+                    viewModel.purchasePro(activity)
+                }
+            },
+            onRestore = {
+                showProDialog = false
+                viewModel.restorePurchases()
+            },
+            onDismiss = { showProDialog = false }
+        )
     }
 }
 
@@ -166,14 +229,22 @@ private fun TrendChartCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = if (filter != null) "${filter.title} · ${filter.metricLabel} 추이" else "세션 지표 추이",
+                text = if (filter != null) {
+                    stringResource(
+                        R.string.stats_trend_filtered,
+                        stringResource(filter.titleRes()),
+                        stringResource(filter.metricLabelRes())
+                    )
+                } else {
+                    stringResource(R.string.stats_trend_title)
+                },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
 
             if (sessions.size < 2) {
                 Text(
-                    text = "세션이 2회 이상 쌓이면 추이 그래프가 표시됩니다.",
+                    text = stringResource(R.string.stats_trend_need_two),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -228,15 +299,15 @@ private fun SessionRowCard(session: ExerciseSessionEntity) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(type.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(type.titleRes()), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "$dateStr · ${session.durationSeconds}초",
+                    "$dateStr · ${stringResource(R.string.unit_sec, session.durationSeconds)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
-                text = "${type.metricLabel} ${session.primaryMetric.toInt()}${type.metricUnit}",
+                text = "${stringResource(type.metricLabelRes())} ${session.primaryMetric.toInt()}${type.metricUnit}",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary

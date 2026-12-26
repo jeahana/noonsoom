@@ -19,6 +19,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.OverlayEdge
+import com.noonsoom.app.ui.common.createLocalizedContext
 import com.noonsoom.app.ui.overlay.BlinkOverlayView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -106,7 +107,8 @@ class BlinkOverlayManager @Inject constructor(
             lifecycleOwner.onCreate()
             lifecycleOwner.onResume()
 
-            val composeView = ComposeView(context).apply {
+            val localizedContext = context.createLocalizedContext(config.appLanguage)
+            val composeView = ComposeView(localizedContext).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                 setViewTreeLifecycleOwner(lifecycleOwner)
                 setViewTreeSavedStateRegistryOwner(lifecycleOwner)

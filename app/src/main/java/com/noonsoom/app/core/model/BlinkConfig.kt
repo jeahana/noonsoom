@@ -21,7 +21,10 @@ data class BlinkConfig(
     val onboardingCompleted: Boolean = false,
     val focusShiftSets: Int = 8,
     val pursuitDurationSeconds: Int = 40,
-    val breatheDurationSeconds: Int = 60
+    val breatheDurationSeconds: Int = 60,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val isProUnlocked: Boolean = false
 ) {
     fun isWithinDnd(currentMinutesOfDay: Int): Boolean {
         if (!dndEnabled) return false

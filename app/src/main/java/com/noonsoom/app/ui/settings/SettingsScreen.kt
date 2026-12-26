@@ -1,5 +1,9 @@
 package com.noonsoom.app.ui.settings
 
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,10 +27,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Policy
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,10 +48,12 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -56,17 +72,29 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
+import com.noonsoom.app.core.billing.BillingManager
 import com.noonsoom.app.core.model.AnimalCharacter
+import com.noonsoom.app.core.model.AppLanguage
+import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.OverlayEdge
 import com.noonsoom.app.ui.common.PermissionUtils
+import com.noonsoom.app.ui.common.ProUpgradeDialog
+import com.noonsoom.app.ui.common.applyAppLocale
+import com.noonsoom.app.ui.common.findActivity
+import com.noonsoom.app.ui.common.labelRes
+import com.noonsoom.app.ui.common.nameRes
+import com.noonsoom.app.ui.common.nativeLabel
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -75,11 +103,29 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val config by viewModel.config.collectAsStateWithLifecycle()
+    val billingState by viewModel.billingState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val activity = context.findActivity()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val isDebuggable = remember(context) {
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+    val appVersionName = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
+        }.getOrDefault("1.0.0")
+    }
 
     var isBatteryIgnored by remember {
         mutableStateOf(PermissionUtils.isIgnoringBatteryOptimizations(context))
+    }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showProDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(billingState.statusMessage) {
+        val msg = billingState.statusMessage ?: return@LaunchedEffect
+        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        viewModel.clearBillingMessage()
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -100,14 +146,14 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Text(
-            text = "설정",
+            text = stringResource(R.string.set_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
         // 9종 동물 캐릭터 선택 (3x3 그리드)
         Text(
-            text = "동물 캐릭터 (9종)",
+            text = stringResource(R.string.set_animals_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
@@ -118,10 +164,17 @@ fun SettingsScreen(
             ) {
                 rowItems.forEach { character ->
                     val selected = config.animalCharacter == character
+                    val isLocked = character.isProOnly && !config.isProUnlocked
                     Card(
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { viewModel.setCharacter(character) },
+                            .clickable {
+                                if (isLocked) {
+                                    showProDialog = true
+                                } else {
+                                    viewModel.setCharacter(character)
+                                }
+                            },
                         colors = CardDefaults.cardColors(
                             containerColor = if (selected) {
                                 MaterialTheme.colorScheme.primaryContainer
@@ -131,23 +184,42 @@ fun SettingsScreen(
                         ),
                         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 10.dp, horizontal = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            AnimalCharacterCanvas(
-                                character = character,
-                                blinkProgress = 0f,
-                                size = 56.dp
-                            )
-                            Text(
-                                text = character.displayName,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                            )
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .alpha(if (isLocked) 0.55f else 1f)
+                                    .padding(vertical = 10.dp, horizontal = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                AnimalCharacterCanvas(
+                                    character = character,
+                                    blinkProgress = 0f,
+                                    size = 56.dp
+                                )
+                                Text(
+                                    text = stringResource(character.nameRes()),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                )
+                            }
+                            if (isLocked) {
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Lock,
+                                        contentDescription = "Pro",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -163,18 +235,18 @@ fun SettingsScreen(
         ) {
             Icon(Icons.Rounded.Visibility, contentDescription = null)
             Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            Text("지금 눈 깜박임 미리보기", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.set_preview_btn), fontWeight = FontWeight.SemiBold)
         }
 
         // 깜박임 횟수
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("눈 깜박임 횟수", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.set_blink_count), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(2, 3, 4, 5).forEach { count ->
                     FilterChip(
                         selected = config.blinkCount == count,
                         onClick = { viewModel.setBlinkCount(count) },
-                        label = { Text("${count}회") }
+                        label = { Text(stringResource(R.string.unit_times, count)) }
                     )
                 }
             }
@@ -182,7 +254,7 @@ fun SettingsScreen(
 
         // 등장 위치
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("오버레이 등장 방향", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.set_overlay_edge), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -191,7 +263,7 @@ fun SettingsScreen(
                     FilterChip(
                         selected = config.overlayEdge == edge,
                         onClick = { viewModel.setOverlayEdge(edge) },
-                        label = { Text(edge.displayName) }
+                        label = { Text(stringResource(edge.labelRes())) }
                     )
                 }
             }
@@ -200,24 +272,79 @@ fun SettingsScreen(
         // 세로 위치 (위/아래 방향에서는 제외) / 크기 / 투명도 슬라이더
         if (config.overlayEdge != OverlayEdge.TOP && config.overlayEdge != OverlayEdge.BOTTOM) {
             SliderSettingItem(
-                label = "세로 위치 (${(config.overlayVerticalPosition * 100).toInt()}%)",
+                label = stringResource(R.string.set_vertical_pos, (config.overlayVerticalPosition * 100).toInt()),
                 value = config.overlayVerticalPosition,
                 range = 0.2f..0.8f,
                 onValueChange = viewModel::setVerticalPosition
             )
         }
-        SliderSettingItem(
-            label = "캐릭터 크기 (${(config.overlayScale * 100).toInt()}%)",
-            value = config.overlayScale,
-            range = 0.7f..2.0f,
-            onValueChange = viewModel::setScale
-        )
-        SliderSettingItem(
-            label = "투명도 (${(config.overlayAlpha * 100).toInt()}%)",
-            value = config.overlayAlpha,
-            range = 0.4f..1.0f,
-            onValueChange = viewModel::setAlpha
-        )
+        // 캐릭터 크기 (70% ~ 500% + 프리셋)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.set_char_size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "${(config.overlayScale * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(1.0f, 2.0f, 3.0f, 4.0f, 5.0f).forEach { preset ->
+                    FilterChip(
+                        selected = abs(config.overlayScale - preset) < 0.01f,
+                        onClick = { viewModel.setScale(preset) },
+                        label = { Text("${(preset * 100).roundToInt()}%") }
+                    )
+                }
+            }
+            Slider(
+                value = config.overlayScale,
+                onValueChange = viewModel::setScale,
+                valueRange = 0.7f..5.0f
+            )
+        }
+
+        // 투명도 (40% ~ 100% + 프리셋)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(stringResource(R.string.set_opacity), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "${(config.overlayAlpha * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(0.6f, 0.7f, 0.8f, 0.9f, 1.0f).forEach { preset ->
+                    FilterChip(
+                        selected = abs(config.overlayAlpha - preset) < 0.01f,
+                        onClick = { viewModel.setAlpha(preset) },
+                        label = { Text("${(preset * 100).roundToInt()}%") }
+                    )
+                }
+            }
+            Slider(
+                value = config.overlayAlpha,
+                onValueChange = viewModel::setAlpha,
+                valueRange = 0.4f..1.0f
+            )
+        }
 
         // 깜박임 유도 주기
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -226,9 +353,9 @@ fun SettingsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("깜박임 유도 주기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.set_blink_interval), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = "${config.blinkIntervalMinutes}분",
+                    text = stringResource(R.string.unit_min, config.blinkIntervalMinutes),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -239,7 +366,7 @@ fun SettingsScreen(
                     FilterChip(
                         selected = config.blinkIntervalMinutes == min,
                         onClick = { viewModel.setBlinkInterval(min) },
-                        label = { Text("${min}분") }
+                        label = { Text(stringResource(R.string.unit_min, min)) }
                     )
                 }
             }
@@ -252,9 +379,9 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("1분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("10분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("20분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.unit_min, 1), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.unit_min, 10), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.unit_min, 20), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -291,7 +418,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("방해 금지 시간대", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.set_dnd_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = "${formatMinutes(config.dndStartMinutes)} ~ ${formatMinutes(config.dndEndMinutes)}",
                             style = MaterialTheme.typography.bodySmall,
@@ -321,6 +448,91 @@ fun SettingsScreen(
             }
         }
 
+        // 화면 모드 & 언어 설정
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DarkMode,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.set_theme_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppThemeMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = config.themeMode == mode,
+                                onClick = { viewModel.setThemeMode(mode) },
+                                label = { Text(stringResource(mode.labelRes())) }
+                            )
+                        }
+                    }
+                }
+
+                val currentLangLabel = if (config.appLanguage == AppLanguage.SYSTEM) {
+                    stringResource(R.string.lang_system)
+                } else {
+                    config.appLanguage.nativeLabel()
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { showLanguageDialog = true }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Language,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.set_language_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = currentLangLabel,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = stringResource(R.string.set_language_dialog_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
         // 배터리 최적화 예외 상태 배지
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -339,9 +551,9 @@ fun SettingsScreen(
                     tint = if (isBatteryIgnored) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("배터리 제한 해제 상태", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.set_battery_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = if (isBatteryIgnored) "해제됨 (백그라운드 안정 동작)" else "제한됨 (절전 시 타이머 중단 가능)",
+                        text = stringResource(if (isBatteryIgnored) R.string.set_battery_ok else R.string.set_battery_restricted),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -350,11 +562,279 @@ fun SettingsScreen(
                     OutlinedButton(onClick = {
                         context.startActivity(PermissionUtils.batteryOptimizationIntent(context))
                     }) {
-                        Text("설정")
+                        Text(stringResource(R.string.set_battery_btn))
                     }
                 }
             }
         }
+
+        // 구매 및 정보
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.set_purchase_info_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                // EyeBreath Pro 상태 / 업그레이드
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = !config.isProUnlocked) { showProDialog = true }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = "EyeBreath Pro",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (config.isProUnlocked) R.string.set_pro_active_desc else R.string.set_pro_locked_desc
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (config.isProUnlocked) {
+                        Text(
+                            text = "PRO",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = "Pro",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                // a. 구매 복원 (Restore Purchases)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = !billingState.isProcessing) {
+                            viewModel.restorePurchases()
+                        }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Restore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(
+                                if (billingState.isProcessing) R.string.set_restore_checking else R.string.set_restore_purchases
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                // b. 개인정보처리방침
+                val browserErrMsg = stringResource(R.string.set_browser_error)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(BillingManager.PRIVACY_POLICY_URL))
+                                )
+                            }.onFailure {
+                                Toast.makeText(context, browserErrMsg, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Policy,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.set_privacy_policy),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                // c. 앱 버전
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.set_app_version),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Text(
+                        text = "v$appVersionName",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                // Debug 빌드 전용 Pro 상태 테스트 토글
+                if (isDebuggable) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "[Debug] Pro 테스트 활성화",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                        Switch(
+                            checked = config.isProUnlocked,
+                            onCheckedChange = viewModel::setDebugProUnlocked
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showProDialog) {
+        ProUpgradeDialog(
+            formattedPrice = billingState.formattedPrice,
+            onPurchase = {
+                showProDialog = false
+                if (activity != null) {
+                    viewModel.purchasePro(activity)
+                }
+            },
+            onRestore = {
+                showProDialog = false
+                viewModel.restorePurchases()
+            },
+            onDismiss = { showProDialog = false }
+        )
+    }
+
+    if (showLanguageDialog) {
+        AlertDialog(
+            onDismissRequest = { showLanguageDialog = false },
+            title = { Text(stringResource(R.string.set_language_dialog_title), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    AppLanguage.entries.forEach { language ->
+                        val itemLabel = if (language == AppLanguage.SYSTEM) {
+                            stringResource(R.string.lang_system)
+                        } else {
+                            language.nativeLabel()
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    viewModel.setAppLanguage(language)
+                                    applyAppLocale(context, language)
+                                    showLanguageDialog = false
+                                }
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = config.appLanguage == language,
+                                onClick = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = itemLabel,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLanguageDialog = false }) {
+                    Text(stringResource(R.string.common_close))
+                }
+            }
+        )
     }
 }
 
@@ -391,12 +871,14 @@ private fun OverlayMarginBoxModelCard(
         OverlayEdge.LEFT -> leftDp
         else -> rightDp
     }
-    val activeLabel = when (selectedEdge) {
-        OverlayEdge.TOP -> "위쪽 여백"
-        OverlayEdge.BOTTOM -> "아래쪽 여백"
-        OverlayEdge.LEFT -> "왼쪽 여백"
-        else -> "오른쪽 여백"
-    }
+    val activeEdgeLabel = stringResource(
+        when (selectedEdge) {
+            OverlayEdge.TOP -> R.string.edge_top
+            OverlayEdge.BOTTOM -> R.string.edge_bottom
+            OverlayEdge.LEFT -> R.string.edge_left
+            else -> R.string.edge_right
+        }
+    )
     val onActiveValueChange: (Int) -> Unit = { newValue ->
         when (selectedEdge) {
             OverlayEdge.TOP -> onTopChange(newValue)
@@ -423,12 +905,12 @@ private fun OverlayMarginBoxModelCard(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "방향별 여백 설정",
+                    text = stringResource(R.string.set_margin_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "상하좌우 값 중 하나를 눌러 간격을 조절하세요",
+                    text = stringResource(R.string.set_margin_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -440,7 +922,7 @@ private fun OverlayMarginBoxModelCard(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 MarginEdgePill(
-                    direction = "위쪽",
+                    direction = stringResource(R.string.edge_top),
                     dpValue = topDp,
                     selected = selectedEdge == OverlayEdge.TOP,
                     onClick = { selectedEdge = OverlayEdge.TOP }
@@ -457,7 +939,7 @@ private fun OverlayMarginBoxModelCard(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     MarginEdgePill(
-                        direction = "왼쪽",
+                        direction = stringResource(R.string.edge_left),
                         dpValue = leftDp,
                         selected = selectedEdge == OverlayEdge.LEFT,
                         onClick = { selectedEdge = OverlayEdge.LEFT }
@@ -693,7 +1175,7 @@ private fun OverlayMarginBoxModelCard(
                             .background(if (selectedEdge == OverlayEdge.RIGHT) primaryColor else outlineColor)
                     )
                     MarginEdgePill(
-                        direction = "오른쪽",
+                        direction = stringResource(R.string.edge_right),
                         dpValue = rightDp,
                         selected = selectedEdge == OverlayEdge.RIGHT,
                         onClick = { selectedEdge = OverlayEdge.RIGHT }
@@ -707,7 +1189,7 @@ private fun OverlayMarginBoxModelCard(
                         .background(if (selectedEdge == OverlayEdge.BOTTOM) primaryColor else outlineColor)
                 )
                 MarginEdgePill(
-                    direction = "아래쪽",
+                    direction = stringResource(R.string.edge_bottom),
                     dpValue = bottomDp,
                     selected = selectedEdge == OverlayEdge.BOTTOM,
                     onClick = { selectedEdge = OverlayEdge.BOTTOM }
@@ -742,7 +1224,7 @@ private fun OverlayMarginBoxModelCard(
                                     .background(primaryColor)
                             )
                             Text(
-                                text = "선택됨: $activeLabel",
+                                text = stringResource(R.string.set_margin_selected, activeEdgeLabel),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -766,7 +1248,7 @@ private fun OverlayMarginBoxModelCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "0dp (밀착)",
+                            text = stringResource(R.string.set_margin_flush),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -795,11 +1277,11 @@ private fun OverlayMarginBoxModelCard(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("기본값 복원 (0 · 0 · 5 · 5)")
+                Text(stringResource(R.string.set_margin_reset))
             }
 
             Text(
-                text = "좌우 여백 5dp 이상 권장 · 뒤로가기 제스처 간섭 최소화",
+                text = stringResource(R.string.set_margin_tip),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -54,3 +54,34 @@ enum class OverlayEdge(val displayName: String) {
             entries.firstOrNull { it.name == name } ?: RIGHT
     }
 }
+
+enum class AppThemeMode(val displayName: String) {
+    SYSTEM("시스템"),
+    LIGHT("라이트"),
+    DARK("다크");
+
+    companion object {
+        fun fromName(name: String?): AppThemeMode =
+            entries.firstOrNull { it.name == name } ?: SYSTEM
+    }
+}
+
+enum class AppLanguage(val displayName: String, val languageTag: String) {
+    SYSTEM("시스템 기본", ""),
+    KOREAN("한국어", "ko"),
+    ENGLISH("영어", "en"),
+    JAPANESE("일본어", "ja"),
+    SPANISH("스페인어", "es"),
+    GERMAN("독일어", "de"),
+    FRENCH("불어", "fr"),
+    PORTUGUESE("포르투갈어", "pt"),
+    ITALIAN("이탈리아어", "it"),
+    CHINESE_SIMPLIFIED("중국어 간체", "zh-CN"),
+    CHINESE_TRADITIONAL("중국어 번체", "zh-TW"),
+    ARABIC("아랍어", "ar");
+
+    companion object {
+        fun fromName(name: String?): AppLanguage =
+            entries.firstOrNull { it.name == name } ?: SYSTEM
+    }
+}

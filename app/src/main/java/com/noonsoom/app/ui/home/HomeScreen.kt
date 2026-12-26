@@ -25,11 +25,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.ui.common.nameRes
+import com.noonsoom.app.ui.common.subtitleRes
+import com.noonsoom.app.ui.common.titleRes
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
 
 @Composable
@@ -41,6 +46,7 @@ fun HomeScreen(
     val continuousMin = state.runtime.continuousActiveSeconds / 60
     val continuousSec = state.runtime.continuousActiveSeconds % 60
     val today = state.todayUsage
+    val charName = stringResource(state.config.animalCharacter.nameRes())
 
     Column(
         modifier = Modifier
@@ -50,7 +56,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "눈숨 케어",
+            text = stringResource(R.string.home_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -75,16 +81,21 @@ fun HomeScreen(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = if (state.config.isServiceEnabled) {
-                            if (state.runtime.isPaused) "일시정지됨" else "${state.config.animalCharacter.displayName}가 지켜보는 중"
+                            if (state.runtime.isPaused) {
+                                stringResource(R.string.home_status_paused)
+                            } else {
+                                stringResource(R.string.home_status_watching, charName)
+                            }
                         } else {
-                            "케어 꺼짐"
+                            stringResource(R.string.home_status_off)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        text = "연속 사용 %02d:%02d · %d분마다 깜박임".format(
+                        text = stringResource(
+                            R.string.home_status_detail,
                             continuousMin,
                             continuousSec,
                             state.config.blinkIntervalMinutes
@@ -106,18 +117,18 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SummaryMetricCard(
-                label = "깜박임 유도",
-                value = "${today?.blinkTriggerCount ?: 0}회",
+                label = stringResource(R.string.home_metric_blinks),
+                value = stringResource(R.string.unit_times, today?.blinkTriggerCount ?: 0),
                 modifier = Modifier.weight(1f)
             )
             SummaryMetricCard(
-                label = "눈운동 완료",
-                value = "${today?.completedExerciseCount ?: 0}회",
+                label = stringResource(R.string.home_metric_exercises),
+                value = stringResource(R.string.unit_times, today?.completedExerciseCount ?: 0),
                 modifier = Modifier.weight(1f)
             )
             SummaryMetricCard(
-                label = "활성 시간",
-                value = "${today?.totalActiveMinutes ?: 0}분",
+                label = stringResource(R.string.home_metric_active),
+                value = stringResource(R.string.unit_min, today?.totalActiveMinutes ?: 0),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -128,22 +139,22 @@ fun HomeScreen(
         ) {
             Icon(Icons.Rounded.Visibility, contentDescription = null)
             Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            Text("${state.config.animalCharacter.displayName} 깜박임 미리보기")
+            Text(stringResource(R.string.home_preview_btn, charName))
         }
 
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "빠른 눈운동 시작",
+            text = stringResource(R.string.home_quick_exercise),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
 
         ExerciseType.entries.forEach { type ->
             val durationBadge = when (type) {
-                ExerciseType.FOCUS_SHIFT -> "${state.config.focusShiftSets}회"
-                ExerciseType.PURSUIT_SACCADE -> "${state.config.pursuitDurationSeconds}초"
-                ExerciseType.BLINK_BREATHE -> "${state.config.breatheDurationSeconds}초"
+                ExerciseType.FOCUS_SHIFT -> stringResource(R.string.unit_times, state.config.focusShiftSets)
+                ExerciseType.PURSUIT_SACCADE -> stringResource(R.string.unit_sec, state.config.pursuitDurationSeconds)
+                ExerciseType.BLINK_BREATHE -> stringResource(R.string.unit_sec, state.config.breatheDurationSeconds)
             }
             QuickExerciseCard(
                 type = type,
@@ -211,7 +222,7 @@ private fun QuickExerciseCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = type.title,
+                        text = stringResource(type.titleRes()),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -222,14 +233,14 @@ private fun QuickExerciseCard(
                     )
                 }
                 Text(
-                    text = type.subtitle,
+                    text = stringResource(type.subtitleRes()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Icon(
                 imageVector = Icons.Rounded.PlayArrow,
-                contentDescription = "시작",
+                contentDescription = stringResource(R.string.common_start),
                 tint = MaterialTheme.colorScheme.primary
             )
         }

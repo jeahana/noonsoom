@@ -27,11 +27,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.ui.common.subtitleRes
+import com.noonsoom.app.ui.common.titleRes
 
 @Composable
 fun ExerciseHubScreen(
@@ -48,21 +52,21 @@ fun ExerciseHubScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "눈운동",
+            text = stringResource(R.string.ex_hub_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "모바일 사용 환경에 맞춘 3가지 시력 이완 루틴입니다.",
+            text = stringResource(R.string.ex_hub_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         ExerciseType.entries.forEach { type ->
             val dynamicBadge = when (type) {
-                ExerciseType.FOCUS_SHIFT -> "${config.focusShiftSets}회"
-                ExerciseType.PURSUIT_SACCADE -> "${config.pursuitDurationSeconds}초"
-                ExerciseType.BLINK_BREATHE -> "${config.breatheDurationSeconds}초"
+                ExerciseType.FOCUS_SHIFT -> stringResource(R.string.unit_times, config.focusShiftSets)
+                ExerciseType.PURSUIT_SACCADE -> stringResource(R.string.unit_sec, config.pursuitDurationSeconds)
+                ExerciseType.BLINK_BREATHE -> stringResource(R.string.unit_sec, config.breatheDurationSeconds)
             }
 
             Card(
@@ -81,7 +85,7 @@ fun ExerciseHubScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = type.title,
+                            text = stringResource(type.titleRes()),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -92,7 +96,7 @@ fun ExerciseHubScreen(
                         )
                     }
                     Text(
-                        text = type.subtitle,
+                        text = stringResource(type.subtitleRes()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -100,7 +104,7 @@ fun ExerciseHubScreen(
                         onClick = { onStartExercise(type) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("운동 시작")
+                        Text(stringResource(R.string.ex_start_btn))
                     }
                 }
             }
@@ -118,32 +122,32 @@ fun ExerciseHubScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "눈운동 설정",
+                    text = stringResource(R.string.ex_settings_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
                 ExerciseOptionRow(
-                    title = "원근 교대 초점 훈련 횟수",
+                    title = stringResource(R.string.ex_set_focus_count),
                     options = listOf(7, 8, 9, 10),
                     selected = config.focusShiftSets,
-                    labelFormatter = { "${it}회" },
+                    labelBuilder = { stringResource(R.string.unit_times, it) },
                     onSelect = viewModel::setFocusShiftSets
                 )
 
                 ExerciseOptionRow(
-                    title = "안구 추적 및 도약 운동 시간",
+                    title = stringResource(R.string.ex_set_pursuit_time),
                     options = listOf(35, 40, 45, 55),
                     selected = config.pursuitDurationSeconds,
-                    labelFormatter = { "${it}초" },
+                    labelBuilder = { stringResource(R.string.unit_sec, it) },
                     onSelect = viewModel::setPursuitDurationSeconds
                 )
 
                 ExerciseOptionRow(
-                    title = "눈숨 스트레칭 시간",
+                    title = stringResource(R.string.ex_set_breathe_time),
                     options = listOf(50, 60, 70, 80),
                     selected = config.breatheDurationSeconds,
-                    labelFormatter = { "${it}초" },
+                    labelBuilder = { stringResource(R.string.unit_sec, it) },
                     onSelect = viewModel::setBreatheDurationSeconds
                 )
 
@@ -157,7 +161,7 @@ fun ExerciseHubScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("기본설정 (8회 · 40초 · 60초)")
+                    Text(stringResource(R.string.ex_reset_defaults))
                 }
             }
         }
@@ -170,7 +174,7 @@ private fun ExerciseOptionRow(
     title: String,
     options: List<Int>,
     selected: Int,
-    labelFormatter: (Int) -> String,
+    labelBuilder: @Composable (Int) -> String,
     onSelect: (Int) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -187,7 +191,7 @@ private fun ExerciseOptionRow(
                 FilterChip(
                     selected = selected == value,
                     onClick = { onSelect(value) },
-                    label = { Text(labelFormatter(value)) }
+                    label = { Text(labelBuilder(value)) }
                 )
             }
         }

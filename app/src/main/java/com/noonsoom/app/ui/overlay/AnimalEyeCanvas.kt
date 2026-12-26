@@ -29,11 +29,13 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.core.model.OverlayEdge
 import kotlinx.coroutines.delay
@@ -161,7 +163,7 @@ private fun SoftNudgeBadge() {
             .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
         Text(
-            text = "20분 지났어요 · 잠깐 눈 쉬어요",
+            text = stringResource(R.string.overlay_soft_nudge),
             color = Color(0xFFEAF6F6),
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium

@@ -38,10 +38,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.ui.exercise.ExerciseSessionViewModel
 import kotlinx.coroutines.delay
@@ -165,10 +167,10 @@ fun FocusShiftScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("원근 교대 초점 훈련") },
+                title = { Text(stringResource(R.string.ex_focus_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -204,18 +206,22 @@ fun FocusShiftScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("훈련 완료!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text("정답률 $accuracy% ($correctAnswers / $totalAnswers)")
-                        Text("평균 응답 시간 ${avgMs}ms", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.focus_done_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.focus_done_acc, accuracy, correctAnswers, totalAnswers))
+                        Text(stringResource(R.string.focus_done_avg, avgMs), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                    Text("돌아가기")
+                    Text(stringResource(R.string.common_done_back))
                 }
             } else {
                 Text(
-                    text = "세트 $currentSet / $totalSets · ${if (phase == FocusPhase.NEAR) "근거리 집중" else "원거리 휴식 (6m 이상)"}",
+                    text = if (phase == FocusPhase.NEAR) {
+                        stringResource(R.string.focus_set_near, currentSet, totalSets)
+                    } else {
+                        stringResource(R.string.focus_set_far, currentSet, totalSets)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
@@ -224,16 +230,16 @@ fun FocusShiftScreen(
                 if (phase == FocusPhase.NEAR) {
                     Text(
                         text = if (wrongHint) {
-                            "열린 부분을 다시 터치하세요 (${nearHitsInSet + 1}/$nearHitsRequired)"
+                            stringResource(R.string.focus_tap_retry, nearHitsInSet + 1, nearHitsRequired)
                         } else {
-                            "고리의 열린 곳을 터치하세요 (${nearHitsInSet + 1}/$nearHitsRequired)"
+                            stringResource(R.string.focus_tap_open, nearHitsInSet + 1, nearHitsRequired)
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (wrongHint) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "열린 방향을 ${nearHitsRequired}번 터치하면 원거리 휴식(${farDurationSec}초)으로 넘어갑니다",
+                        text = stringResource(R.string.focus_tap_hint, nearHitsRequired, farDurationSec),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -270,7 +276,7 @@ fun FocusShiftScreen(
                     }
                 } else {
                     Text(
-                        text = "${remainingSec}초 남음",
+                        text = stringResource(R.string.focus_sec_left, remainingSec),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -287,12 +293,12 @@ fun FocusShiftScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "멀리 6m 이상 바라보세요",
+                                text = stringResource(R.string.focus_far_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "화면을 보지 않으셔도 됩니다.\n진동과 소리가 울리면 다시 화면을 봐주세요.",
+                                text = stringResource(R.string.focus_far_desc),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }

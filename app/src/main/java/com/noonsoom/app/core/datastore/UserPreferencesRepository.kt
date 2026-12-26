@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.noonsoom.app.core.model.AnimalCharacter
+import com.noonsoom.app.core.model.AppLanguage
+import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.OverlayEdge
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -48,9 +50,19 @@ class UserPreferencesRepository @Inject constructor(
         val FOCUS_SHIFT_SETS = intPreferencesKey("focus_shift_sets")
         val PURSUIT_DURATION_SECONDS = intPreferencesKey("pursuit_duration_seconds")
         val BREATHE_DURATION_SECONDS = intPreferencesKey("breathe_duration_seconds")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val IS_PRO_UNLOCKED = booleanPreferencesKey("is_pro_unlocked")
     }
 
+    private val defaultOverlayScale: Float
+        get() = if (context.resources.configuration.smallestScreenWidthDp >= 600) 2.0f else 1.0f
+
     val blinkConfigFlow: Flow<BlinkConfig> = context.noonsoomDataStore.data.map { prefs ->
+        val isPro = prefs[Keys.IS_PRO_UNLOCKED] ?: false
+        val savedCharacter = AnimalCharacter.fromName(prefs[Keys.ANIMAL_CHARACTER])
+        val effectiveCharacter = if (!isPro && savedCharacter.isProOnly) AnimalCharacter.CAT else savedCharacter
+
         BlinkConfig(
             isServiceEnabled = prefs[Keys.IS_SERVICE_ENABLED] ?: true,
             blinkIntervalMinutes = (prefs[Keys.BLINK_INTERVAL_MINUTES] ?: 5).coerceIn(1, 20),
@@ -58,13 +70,13 @@ class UserPreferencesRepository @Inject constructor(
             nudgeIntervalMinutes = prefs[Keys.NUDGE_INTERVAL_MINUTES] ?: 20,
             overlayEdge = OverlayEdge.fromName(prefs[Keys.OVERLAY_EDGE]),
             overlayVerticalPosition = (prefs[Keys.OVERLAY_VERTICAL_POSITION] ?: 0.45f).coerceIn(0.2f, 0.8f),
-            overlayScale = (prefs[Keys.OVERLAY_SCALE] ?: 1.0f).coerceIn(0.7f, 2.0f),
+            overlayScale = (prefs[Keys.OVERLAY_SCALE] ?: defaultOverlayScale).coerceIn(0.7f, 5.0f),
             overlayAlpha = (prefs[Keys.OVERLAY_ALPHA] ?: 1.0f).coerceIn(0.4f, 1.0f),
             overlayPaddingTopDp = (prefs[Keys.OVERLAY_PADDING_TOP_DP] ?: 0).coerceIn(0, 64),
             overlayPaddingBottomDp = (prefs[Keys.OVERLAY_PADDING_BOTTOM_DP] ?: 0).coerceIn(0, 64),
             overlayPaddingLeftDp = (prefs[Keys.OVERLAY_PADDING_LEFT_DP] ?: 5).coerceIn(0, 64),
             overlayPaddingRightDp = (prefs[Keys.OVERLAY_PADDING_RIGHT_DP] ?: 5).coerceIn(0, 64),
-            animalCharacter = AnimalCharacter.fromName(prefs[Keys.ANIMAL_CHARACTER]),
+            animalCharacter = effectiveCharacter,
             gracePeriodSeconds = prefs[Keys.GRACE_PERIOD_SECONDS] ?: 30,
             dndEnabled = prefs[Keys.DND_ENABLED] ?: false,
             dndStartMinutes = prefs[Keys.DND_START_MINUTES] ?: (23 * 60),
@@ -72,7 +84,10 @@ class UserPreferencesRepository @Inject constructor(
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             focusShiftSets = (prefs[Keys.FOCUS_SHIFT_SETS] ?: 8).coerceIn(7, 10),
             pursuitDurationSeconds = (prefs[Keys.PURSUIT_DURATION_SECONDS] ?: 40).coerceIn(35, 55),
-            breatheDurationSeconds = (prefs[Keys.BREATHE_DURATION_SECONDS] ?: 60).coerceIn(50, 80)
+            breatheDurationSeconds = (prefs[Keys.BREATHE_DURATION_SECONDS] ?: 60).coerceIn(50, 80),
+            appLanguage = AppLanguage.fromName(prefs[Keys.APP_LANGUAGE]),
+            themeMode = AppThemeMode.fromName(prefs[Keys.THEME_MODE]),
+            isProUnlocked = isPro
         )
     }
 
@@ -101,7 +116,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setOverlayScale(scale: Float) {
-        context.noonsoomDataStore.edit { it[Keys.OVERLAY_SCALE] = scale.coerceIn(0.7f, 2.0f) }
+        context.noonsoomDataStore.edit { it[Keys.OVERLAY_SCALE] = scale.coerceIn(0.7f, 5.0f) }
     }
 
     suspend fun setOverlayAlpha(alpha: Float) {
@@ -174,5 +189,17 @@ class UserPreferencesRepository @Inject constructor(
             it[Keys.PURSUIT_DURATION_SECONDS] = 40
             it[Keys.BREATHE_DURATION_SECONDS] = 60
         }
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.noonsoomDataStore.edit { it[Keys.APP_LANGUAGE] = language.name }
+    }
+
+    suspend fun setThemeMode(mode: AppThemeMode) {
+        context.noonsoomDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setProUnlocked(unlocked: Boolean) {
+        context.noonsoomDataStore.edit { it[Keys.IS_PRO_UNLOCKED] = unlocked }
     }
 }

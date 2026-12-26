@@ -1,9 +1,14 @@
 package com.noonsoom.app.ui.settings
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.noonsoom.app.core.billing.BillingManager
+import com.noonsoom.app.core.billing.BillingUiState
 import com.noonsoom.app.core.datastore.UserPreferencesRepository
 import com.noonsoom.app.core.model.AnimalCharacter
+import com.noonsoom.app.core.model.AppLanguage
+import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.OverlayEdge
 import com.noonsoom.app.service.BlinkOverlayManager
@@ -17,7 +22,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
-    private val overlayManager: BlinkOverlayManager
+    private val overlayManager: BlinkOverlayManager,
+    private val billingManager: BillingManager
 ) : ViewModel() {
 
     val config: StateFlow<BlinkConfig> = preferencesRepository.blinkConfigFlow.stateIn(
@@ -25,6 +31,8 @@ class SettingsViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000L),
         initialValue = BlinkConfig()
     )
+
+    val billingState: StateFlow<BillingUiState> = billingManager.uiState
 
     fun setCharacter(character: AnimalCharacter) = viewModelScope.launch {
         preferencesRepository.setAnimalCharacter(character)
@@ -82,7 +90,31 @@ class SettingsViewModel @Inject constructor(
         preferencesRepository.setDndWindow(startMinutes, endMinutes)
     }
 
+    fun setAppLanguage(language: AppLanguage) = viewModelScope.launch {
+        preferencesRepository.setAppLanguage(language)
+    }
+
+    fun setThemeMode(mode: AppThemeMode) = viewModelScope.launch {
+        preferencesRepository.setThemeMode(mode)
+    }
+
     fun previewOverlay() {
         overlayManager.showBlinkOverlay(config.value, isSoftNudge = false)
+    }
+
+    fun purchasePro(activity: Activity) {
+        billingManager.launchProPurchase(activity)
+    }
+
+    fun restorePurchases() {
+        billingManager.restorePurchases()
+    }
+
+    fun clearBillingMessage() {
+        billingManager.clearMessage()
+    }
+
+    fun setDebugProUnlocked(unlocked: Boolean) = viewModelScope.launch {
+        preferencesRepository.setProUnlocked(unlocked)
     }
 }
