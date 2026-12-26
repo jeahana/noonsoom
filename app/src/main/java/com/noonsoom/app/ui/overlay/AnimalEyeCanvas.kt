@@ -41,11 +41,29 @@ import kotlin.math.roundToInt
 
 private val EaseOutCubic = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
 
-private const val VIEWBOX_LEFT = 10f
-private const val VIEWBOX_W = 116f
-private const val VIEWBOX_TOP = 15f
-private const val VIEWBOX_H = 64f
 private const val BLINK_SWITCH_THRESHOLD = 0.72f
+
+private data class CharacterBounds(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+) {
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+}
+
+private fun characterBounds(character: AnimalCharacter): CharacterBounds = when (character) {
+    AnimalCharacter.BEAR -> CharacterBounds(23f, 26f, 113f, 77f)
+    AnimalCharacter.CAT -> CharacterBounds(9f, 25f, 127f, 68f)
+    AnimalCharacter.RABBIT -> CharacterBounds(16f, 24f, 120f, 66f)
+    AnimalCharacter.DOG -> CharacterBounds(27f, 16f, 109f, 69f)
+    AnimalCharacter.FOX -> CharacterBounds(17f, 27f, 119f, 75f)
+    AnimalCharacter.PENGUIN -> CharacterBounds(21f, 18f, 115f, 65f)
+    AnimalCharacter.CHICK -> CharacterBounds(13f, 30f, 123f, 64f)
+    AnimalCharacter.OWL -> CharacterBounds(21f, 21f, 115f, 65f)
+    AnimalCharacter.PANDA -> CharacterBounds(20f, 25f, 116f, 68f)
+}
 
 private val InkDark = Color(0xFF232726)
 private val PenguinInk = Color(0xFF1F262E)
@@ -58,6 +76,7 @@ private val HaloWhite = Color.White
 fun BlinkOverlayView(
     character: AnimalCharacter,
     edge: OverlayEdge,
+    blinkCount: Int = 2,
     scale: Float,
     alpha: Float,
     isSoftNudge: Boolean,
@@ -71,8 +90,8 @@ fun BlinkOverlayView(
         slideProgress.animateTo(1f, tween(durationMillis = 500, easing = EaseOutCubic))
         delay(350L)
 
-        // 2. 2회 천천히 깜박임 (감기 0.15초 -> 유지 0.25초 -> 뜨기 0.2초)
-        repeat(2) {
+        // 2. 설정된 횟수만큼 천천히 깜박임 (감기 0.15초 -> 유지 0.25초 -> 뜨기 0.2초)
+        repeat(blinkCount.coerceIn(1, 10)) {
             blinkProgress.animateTo(1f, tween(durationMillis = 150, easing = LinearEasing))
             delay(250L)
             blinkProgress.animateTo(0f, tween(durationMillis = 200, easing = EaseOutCubic))
@@ -91,8 +110,11 @@ fun BlinkOverlayView(
         onFinished()
     }
 
-    val overlayWidth = (112f * scale).dp
-    val overlayHeight = (62f * scale).dp
+    val bounds = characterBounds(character)
+    // 캐릭터 실제 바운딩 박스 비율에 정확히 맞춰 상하좌우 불필요한 투명 여백 제거
+    val dpPerUnit = (104f / 116f) * scale
+    val overlayWidth = (bounds.width * dpPerUnit).dp
+    val overlayHeight = (bounds.height * dpPerUnit).dp
     val hiddenDistance = (1f - slideProgress.value) * (320f * scale)
     val (offsetX, offsetY) = when (edge) {
         OverlayEdge.LEFT -> -hiddenDistance to 0f
@@ -160,16 +182,17 @@ fun AnimalCharacterCanvas(
     modifier: Modifier = Modifier
 ) {
     val canvasModifier = if (modifier == Modifier) Modifier.size(size) else modifier
+    val bounds = characterBounds(character)
     Canvas(modifier = canvasModifier) {
-        val scale = minOf(this.size.width / VIEWBOX_W, this.size.height / VIEWBOX_H)
-        val dx = (this.size.width - VIEWBOX_W * scale) / 2f
-        val dy = (this.size.height - VIEWBOX_H * scale) / 2f
+        val scale = minOf(this.size.width / bounds.width, this.size.height / bounds.height)
+        val dx = (this.size.width - bounds.width * scale) / 2f
+        val dy = (this.size.height - bounds.height * scale) / 2f
         val clampedBlink = blinkProgress.coerceIn(0f, 1f)
 
         withTransform({
             translate(left = dx, top = dy)
             scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
-            translate(left = -VIEWBOX_LEFT, top = -VIEWBOX_TOP)
+            translate(left = -bounds.left, top = -bounds.top)
         }) {
             when (character) {
                 AnimalCharacter.BEAR -> drawBear(clampedBlink)

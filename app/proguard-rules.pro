@@ -6,6 +6,11 @@
     public static ** valueOf(java.lang.String);
 }
 
+# AndroidX Preferences DataStore (Protobuf Lite 리플렉션 필드 보호)
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+
 # Room Entity 및 DAO 보호
 -keep class com.noonsoom.app.core.database.**Entity { *; }
 

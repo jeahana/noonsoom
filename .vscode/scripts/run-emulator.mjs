@@ -15,11 +15,15 @@ const MAIN_ACTIVITY = `${APP_ID}/${BASE_PACKAGE}.MainActivity`;
 const isWin = process.platform === "win32";
 const gradlew = isWin ? ".\\gradlew.bat" : "./gradlew";
 
+function needsShell(cmd) {
+  return isWin && /\.(bat|cmd)$/i.test(cmd);
+}
+
 function execText(cmd, args) {
   return execFileSync(cmd, args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
-    shell: isWin,
+    shell: needsShell(cmd),
   }).trim();
 }
 
@@ -27,7 +31,7 @@ function runInherited(cmd, args, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, {
       stdio: "inherit",
-      shell: isWin,
+      shell: needsShell(cmd),
       env: { ...process.env, ...extraEnv },
     });
     child.on("error", reject);
@@ -72,9 +76,24 @@ async function ensureEmulator() {
   }
 
   console.log(`[Emulator] Starting AVD "${avd}"...`);
-  await runInherited("android", ["emulator", "start", avd]);
+  try {
+    await runInherited("android", ["emulator", "start", avd]);
+  } catch {
+    // 스냅샷이 꼬여 offline 타임아웃이 난 경우 adb 재시작 후 콜드 부트로 1회 자동 복구
+    console.log(`[Emulator] Quick boot failed. Restarting adb and cold-booting "${avd}"...`);
+    try { execText("adb", ["kill-server"]); } catch {}
+    try { execText("adb", ["start-server"]); } catch {}
+    await runInherited("android", ["emulator", "start", "--cold", avd]);
+  }
 
   serial = findRunningEmulator();
+  if (!serial) {
+    console.log(`[Emulator] Emulator offline after boot. Restarting adb and cold-booting "${avd}"...`);
+    try { execText("adb", ["kill-server"]); } catch {}
+    try { execText("adb", ["start-server"]); } catch {}
+    await runInherited("android", ["emulator", "start", "--cold", avd]);
+    serial = findRunningEmulator();
+  }
   if (!serial) {
     throw new Error("Emulator started but could not be detected by `adb devices`.");
   }
@@ -123,7 +142,7 @@ async function main() {
   console.log(`[Logcat] Streaming logs for ${APP_ID} (PID ${pid}). Press Stop to exit.`);
   const logcat = spawn("adb", ["-s", serial, "logcat", `--pid=${pid}`, "-v", "color"], {
     stdio: "inherit",
-    shell: isWin,
+    shell: false,
   });
 
   const cleanup = () => {

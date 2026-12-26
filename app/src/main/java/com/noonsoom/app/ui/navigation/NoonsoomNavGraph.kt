@@ -1,6 +1,9 @@
 package com.noonsoom.app.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
@@ -13,8 +16,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -103,36 +108,69 @@ fun NoonsoomNavGraph(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Routes.ONBOARDING) {
-                OnboardingScreen(
-                    onComplete = {
-                        onOnboardingCompleted()
-                        navController.navigate(Routes.HOME) {
-                            popUpTo(Routes.ONBOARDING) { inclusive = true }
+                ConstrainedContentContainer {
+                    OnboardingScreen(
+                        onComplete = {
+                            onOnboardingCompleted()
+                            navController.navigate(Routes.HOME) {
+                                popUpTo(Routes.ONBOARDING) { inclusive = true }
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
             composable(Routes.HOME) {
-                HomeScreen(onStartExercise = ::navigateToExercise)
+                ConstrainedContentContainer {
+                    HomeScreen(onStartExercise = ::navigateToExercise)
+                }
             }
             composable(Routes.EXERCISE) {
-                ExerciseHubScreen(onStartExercise = ::navigateToExercise)
+                ConstrainedContentContainer {
+                    ExerciseHubScreen(onStartExercise = ::navigateToExercise)
+                }
             }
             composable(Routes.STATS) {
-                StatsScreen()
+                ConstrainedContentContainer {
+                    StatsScreen()
+                }
             }
             composable(Routes.SETTINGS) {
-                SettingsScreen()
+                ConstrainedContentContainer {
+                    SettingsScreen()
+                }
             }
             composable(Routes.EXERCISE_FOCUS) {
-                FocusShiftScreen(onBack = { navController.popBackStack() })
+                ConstrainedContentContainer {
+                    FocusShiftScreen(onBack = { navController.popBackStack() })
+                }
             }
             composable(Routes.EXERCISE_PURSUIT) {
+                // 안구 추적·도약 운동은 넓은 화면 전체를 활용해 시선 이동 범위를 확보
                 PursuitSaccadeScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.EXERCISE_BREATHE) {
-                BlinkBreatheScreen(onBack = { navController.popBackStack() })
+                ConstrainedContentContainer {
+                    BlinkBreatheScreen(onBack = { navController.popBackStack() })
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun ConstrainedContentContainer(
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = 600.dp)
+                .fillMaxSize()
+        ) {
+            content()
         }
     }
 }

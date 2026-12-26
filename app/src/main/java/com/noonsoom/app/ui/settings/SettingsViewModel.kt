@@ -34,6 +34,10 @@ class SettingsViewModel @Inject constructor(
         preferencesRepository.setBlinkIntervalMinutes(minutes)
     }
 
+    fun setBlinkCount(count: Int) = viewModelScope.launch {
+        preferencesRepository.setBlinkCount(count)
+    }
+
     fun setOverlayEdge(edge: OverlayEdge) = viewModelScope.launch {
         preferencesRepository.setOverlayEdge(edge)
     }

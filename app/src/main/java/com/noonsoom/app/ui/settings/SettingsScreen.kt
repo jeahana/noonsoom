@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +41,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,18 +105,6 @@ fun SettingsScreen(
             fontWeight = FontWeight.Bold
         )
 
-        // 지금 눈 깜박임 미리보기 버튼
-        Button(
-            onClick = viewModel::previewOverlay,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-        ) {
-            Icon(Icons.Rounded.Visibility, contentDescription = null)
-            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            Text("지금 눈 깜박임 미리보기", fontWeight = FontWeight.SemiBold)
-        }
-
         // 9종 동물 캐릭터 선택 (3x3 그리드)
         Text(
             text = "동물 캐릭터 (9종)",
@@ -164,42 +154,29 @@ fun SettingsScreen(
             }
         }
 
-        // 깜박임 주기
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("깜박임 유도 주기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(
-                    text = "${config.blinkIntervalMinutes}분",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+        // 지금 눈 깜박임 미리보기 버튼
+        Button(
+            onClick = viewModel::previewOverlay,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+        ) {
+            Icon(Icons.Rounded.Visibility, contentDescription = null)
+            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+            Text("지금 눈 깜박임 미리보기", fontWeight = FontWeight.SemiBold)
+        }
+
+        // 깜박임 횟수
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("눈 깜박임 횟수", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(2, 3, 5, 10).forEach { min ->
+                listOf(2, 3, 4, 5).forEach { count ->
                     FilterChip(
-                        selected = config.blinkIntervalMinutes == min,
-                        onClick = { viewModel.setBlinkInterval(min) },
-                        label = { Text("${min}분") }
+                        selected = config.blinkCount == count,
+                        onClick = { viewModel.setBlinkCount(count) },
+                        label = { Text("${count}회") }
                     )
                 }
-            }
-            Slider(
-                value = config.blinkIntervalMinutes.toFloat(),
-                onValueChange = { viewModel.setBlinkInterval(it.roundToInt()) },
-                valueRange = 1f..20f
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("1분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("10분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("20분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -242,10 +219,50 @@ fun SettingsScreen(
             onValueChange = viewModel::setAlpha
         )
 
+        // 깜박임 유도 주기
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("깜박임 유도 주기", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "${config.blinkIntervalMinutes}분",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(2, 3, 5, 10).forEach { min ->
+                    FilterChip(
+                        selected = config.blinkIntervalMinutes == min,
+                        onClick = { viewModel.setBlinkInterval(min) },
+                        label = { Text("${min}분") }
+                    )
+                }
+            }
+            Slider(
+                value = config.blinkIntervalMinutes.toFloat(),
+                onValueChange = { viewModel.setBlinkInterval(it.roundToInt()) },
+                valueRange = 1f..20f
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("1분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("10분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("20분", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
         // 상하좌우 가장자리 여백 (십자 박스 모델 컨트롤)
         OverlayMarginBoxModelCard(
             character = config.animalCharacter,
             initialEdge = config.overlayEdge,
+            verticalPosition = config.overlayVerticalPosition,
             topDp = config.overlayPaddingTopDp,
             bottomDp = config.overlayPaddingBottomDp,
             leftDp = config.overlayPaddingLeftDp,
@@ -345,6 +362,7 @@ fun SettingsScreen(
 private fun OverlayMarginBoxModelCard(
     character: AnimalCharacter,
     initialEdge: OverlayEdge,
+    verticalPosition: Float,
     topDp: Int,
     bottomDp: Int,
     leftDp: Int,
@@ -359,6 +377,12 @@ private fun OverlayMarginBoxModelCard(
         mutableStateOf(
             if (initialEdge == OverlayEdge.RANDOM) OverlayEdge.LEFT else initialEdge
         )
+    }
+
+    LaunchedEffect(initialEdge) {
+        if (initialEdge != OverlayEdge.RANDOM) {
+            selectedEdge = initialEdge
+        }
     }
 
     val activeValue = when (selectedEdge) {
@@ -445,15 +469,64 @@ private fun OverlayMarginBoxModelCard(
                             .background(if (selectedEdge == OverlayEdge.LEFT) primaryColor else outlineColor)
                     )
 
-                    // 중앙 미니 폰 프레임 + 캐릭터 미리보기
+                    // 중앙 미니 폰 프레임 (실제 기기 해상도·상태바·네비바·여백을 단일 축척으로 1:1 등비 축소)
+                    val context = LocalContext.current
+                    val metrics = context.resources.displayMetrics
+                    val densityVal = metrics.density.coerceAtLeast(1f)
+                    val realScreenW = (metrics.widthPixels / densityVal).coerceAtLeast(320f)
+                    val realTotalH = (metrics.heightPixels / densityVal).coerceAtLeast(560f)
+
+                    val statusBarResId = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+                    val statusBarDp = if (statusBarResId > 0) {
+                        context.resources.getDimensionPixelSize(statusBarResId) / densityVal
+                    } else {
+                        28f
+                    }
+                    val navBarResId = context.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+                    val navBarDp = if (navBarResId > 0) {
+                        context.resources.getDimensionPixelSize(navBarResId) / densityVal
+                    } else {
+                        24f
+                    }
+
+                    val screenInsetDp = 5f
+                    val miniScreenW = 72f
+                    // 가로·세로 동일한 단일 등비 축척 (1:1 비율 유지)
+                    val uniformScale = miniScreenW / realScreenW
+                    val miniScreenH = (realTotalH * uniformScale).coerceIn(110f, 176f)
+                    val frameW = miniScreenW + screenInsetDp * 2f
+                    val frameH = miniScreenH + screenInsetDp * 2f
+
+                    val miniStatusBarDp = statusBarDp * uniformScale
+                    val miniNavBarDp = navBarDp * uniformScale
+                    val miniUsableH = (miniScreenH - miniStatusBarDp - miniNavBarDp).coerceAtLeast(40f)
+
+                    // 실제 오버레이(BlinkOverlayManager)와 동일한 1:1 여백 크기 (64 -> 약 11.5dp)
+                    val previewInsetDp = (activeValue * 0.18f).dp
+                    val previewVerticalOffsetY = if (selectedEdge == OverlayEdge.LEFT || selectedEdge == OverlayEdge.RIGHT) {
+                        ((verticalPosition - 0.5f) * miniUsableH * 0.7f).dp
+                    } else {
+                        0.dp
+                    }
+
                     Box(
-                        modifier = Modifier.size(width = 86.dp, height = 118.dp),
+                        modifier = Modifier.size(width = frameW.dp, height = frameH.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val bezelInset = 3.dp.toPx()
-                            val screenInset = 7.dp.toPx()
-                            val guideInset = 13.dp.toPx()
+                            val bezelInset = 2.dp.toPx()
+                            val screenInset = screenInsetDp.dp.toPx()
+                            val screenLeft = screenInset
+                            val screenTop = screenInset
+                            val screenRight = size.width - screenInset
+                            val screenBottom = size.height - screenInset
+
+                            val statusBarPx = miniStatusBarDp.dp.toPx()
+                            val navBarPx = miniNavBarDp.dp.toPx()
+                            val usableTop = screenTop + statusBarPx
+                            val usableBottom = screenBottom - navBarPx
+                            val usableW = screenRight - screenLeft
+                            val activeInsetPx = previewInsetDp.toPx()
 
                             // 폰 외곽 베젤
                             drawRoundRect(
@@ -465,70 +538,152 @@ private fun OverlayMarginBoxModelCard(
                             // 폰 화면 내부
                             drawRoundRect(
                                 color = surfaceColor,
-                                topLeft = Offset(screenInset, screenInset),
-                                size = Size(size.width - screenInset * 2, size.height - screenInset * 2),
+                                topLeft = Offset(screenLeft, screenTop),
+                                size = Size(usableW, screenBottom - screenTop),
                                 cornerRadius = CornerRadius(10.dp.toPx())
                             )
-                            // 상단 스피커/노치 바
+                            // 상단 상태바 영역 (펀치홀 포함)
+                            drawRect(
+                                color = outlineColor.copy(alpha = 0.28f),
+                                topLeft = Offset(screenLeft, screenTop),
+                                size = Size(usableW, statusBarPx)
+                            )
+                            drawCircle(
+                                color = onSurfaceColor.copy(alpha = 0.65f),
+                                radius = (statusBarPx * 0.24f).coerceAtLeast(1.8.dp.toPx()),
+                                center = Offset(size.width / 2f, screenTop + statusBarPx * 0.5f)
+                            )
+                            // 하단 네비게이션바 영역
+                            drawRect(
+                                color = outlineColor.copy(alpha = 0.28f),
+                                topLeft = Offset(screenLeft, usableBottom),
+                                size = Size(usableW, navBarPx)
+                            )
                             drawRoundRect(
                                 color = outlineColor,
-                                topLeft = Offset(size.width * 0.36f, screenInset + 3.dp.toPx()),
-                                size = Size(size.width * 0.28f, 3.dp.toPx()),
+                                topLeft = Offset(size.width * 0.36f, usableBottom + navBarPx * 0.45f),
+                                size = Size(size.width * 0.28f, 1.8.dp.toPx()),
                                 cornerRadius = CornerRadius(2.dp.toPx())
                             )
-                            // 점선 인셋 가이드
-                            val guideLeft = guideInset
-                            val guideTop = guideInset + 4.dp.toPx()
-                            val guideRight = size.width - guideInset
-                            val guideBottom = size.height - guideInset
-                            drawRoundRect(
-                                color = outlineColor,
-                                topLeft = Offset(guideLeft, guideTop),
-                                size = Size(guideRight - guideLeft, guideBottom - guideTop),
-                                cornerRadius = CornerRadius(6.dp.toPx()),
+
+                            // 점선 오버레이 표시 가능 영역 가이드 (상태바 아래 ~ 네비게이션바 위)
+                            drawRect(
+                                color = outlineColor.copy(alpha = 0.7f),
+                                topLeft = Offset(screenLeft, usableTop),
+                                size = Size(usableW, usableBottom - usableTop),
                                 style = Stroke(
-                                    width = 1.dp.toPx(),
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
+                                    width = 0.8.dp.toPx(),
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f))
                                 )
                             )
-                            // 선택된 가장자리 강조선
-                            val strokePx = 2.8.dp.toPx()
+
+                            // 선택된 방향의 실시간 여백 하이라이트 영역 + 경계선
+                            val strokePx = 1.8.dp.toPx()
+                            val highlightFill = primaryColor.copy(alpha = 0.28f)
                             when (selectedEdge) {
-                                OverlayEdge.TOP -> drawLine(
-                                    color = primaryColor,
-                                    start = Offset(guideLeft, guideTop),
-                                    end = Offset(guideRight, guideTop),
-                                    strokeWidth = strokePx,
-                                    cap = StrokeCap.Round
-                                )
-                                OverlayEdge.BOTTOM -> drawLine(
-                                    color = primaryColor,
-                                    start = Offset(guideLeft, guideBottom),
-                                    end = Offset(guideRight, guideBottom),
-                                    strokeWidth = strokePx,
-                                    cap = StrokeCap.Round
-                                )
-                                OverlayEdge.LEFT -> drawLine(
-                                    color = primaryColor,
-                                    start = Offset(guideLeft, guideTop),
-                                    end = Offset(guideLeft, guideBottom),
-                                    strokeWidth = strokePx,
-                                    cap = StrokeCap.Round
-                                )
-                                else -> drawLine(
-                                    color = primaryColor,
-                                    start = Offset(guideRight, guideTop),
-                                    end = Offset(guideRight, guideBottom),
-                                    strokeWidth = strokePx,
-                                    cap = StrokeCap.Round
-                                )
+                                OverlayEdge.TOP -> {
+                                    if (activeInsetPx > 0f) {
+                                        drawRect(
+                                            color = highlightFill,
+                                            topLeft = Offset(screenLeft, usableTop),
+                                            size = Size(usableW, activeInsetPx)
+                                        )
+                                    }
+                                    val y = usableTop + activeInsetPx
+                                    drawLine(
+                                        color = primaryColor,
+                                        start = Offset(screenLeft, y),
+                                        end = Offset(screenRight, y),
+                                        strokeWidth = strokePx,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
+                                OverlayEdge.BOTTOM -> {
+                                    val y = usableBottom - activeInsetPx
+                                    if (activeInsetPx > 0f) {
+                                        drawRect(
+                                            color = highlightFill,
+                                            topLeft = Offset(screenLeft, y),
+                                            size = Size(usableW, activeInsetPx)
+                                        )
+                                    }
+                                    drawLine(
+                                        color = primaryColor,
+                                        start = Offset(screenLeft, y),
+                                        end = Offset(screenRight, y),
+                                        strokeWidth = strokePx,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
+                                OverlayEdge.LEFT -> {
+                                    val x = screenLeft + activeInsetPx
+                                    if (activeInsetPx > 0f) {
+                                        drawRect(
+                                            color = highlightFill,
+                                            topLeft = Offset(screenLeft, usableTop),
+                                            size = Size(activeInsetPx, usableBottom - usableTop)
+                                        )
+                                    }
+                                    drawLine(
+                                        color = primaryColor,
+                                        start = Offset(x, usableTop),
+                                        end = Offset(x, usableBottom),
+                                        strokeWidth = strokePx,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
+                                else -> {
+                                    val x = screenRight - activeInsetPx
+                                    if (activeInsetPx > 0f) {
+                                        drawRect(
+                                            color = highlightFill,
+                                            topLeft = Offset(x, usableTop),
+                                            size = Size(activeInsetPx, usableBottom - usableTop)
+                                        )
+                                    }
+                                    drawLine(
+                                        color = primaryColor,
+                                        start = Offset(x, usableTop),
+                                        end = Offset(x, usableBottom),
+                                        strokeWidth = strokePx,
+                                        cap = StrokeCap.Round
+                                    )
+                                }
                             }
                         }
-                        AnimalCharacterCanvas(
-                            character = character,
-                            blinkProgress = 0f,
-                            modifier = Modifier.size(width = 46.dp, height = 28.dp)
-                        )
+
+                        // 실제 오버레이 표시 영역(상태바 아래 ~ 네비게이션바 위) 기준 캐릭터 배치 (고정 크기)
+                        val charAlignment = when (selectedEdge) {
+                            OverlayEdge.TOP -> Alignment.TopCenter
+                            OverlayEdge.BOTTOM -> Alignment.BottomCenter
+                            OverlayEdge.LEFT -> Alignment.CenterStart
+                            else -> Alignment.CenterEnd
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    start = screenInsetDp.dp,
+                                    top = (screenInsetDp + miniStatusBarDp).dp,
+                                    end = screenInsetDp.dp,
+                                    bottom = (screenInsetDp + miniNavBarDp).dp
+                                ),
+                            contentAlignment = charAlignment
+                        ) {
+                            AnimalCharacterCanvas(
+                                character = character,
+                                blinkProgress = 0f,
+                                modifier = Modifier
+                                    .offset(y = previewVerticalOffsetY)
+                                    .padding(
+                                        top = if (selectedEdge == OverlayEdge.TOP) previewInsetDp else 0.dp,
+                                        bottom = if (selectedEdge == OverlayEdge.BOTTOM) previewInsetDp else 0.dp,
+                                        start = if (selectedEdge == OverlayEdge.LEFT) previewInsetDp else 0.dp,
+                                        end = if (selectedEdge == OverlayEdge.RIGHT) previewInsetDp else 0.dp
+                                    )
+                                    .size(width = 28.dp, height = 16.dp)
+                            )
+                        }
                     }
 
                     Box(

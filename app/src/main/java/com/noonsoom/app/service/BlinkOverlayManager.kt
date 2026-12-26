@@ -57,27 +57,29 @@ class BlinkOverlayManager @Inject constructor(
             val metrics = context.resources.displayMetrics
             val density = metrics.density
             val pos = config.overlayVerticalPosition
+            // 설정 화면 시뮬레이션(미니 폰)과 실제 화면 이동 거리를 1:1(최대 약 12dp)로 일치
+            val marginScale = 0.18f
 
             val (layoutGravity, xOffset, yOffset) = when (resolvedEdge) {
                 OverlayEdge.LEFT -> Triple(
                     Gravity.START or Gravity.CENTER_VERTICAL,
-                    (config.overlayPaddingLeftDp * density).toInt(),
+                    (config.overlayPaddingLeftDp * marginScale * density).toInt(),
                     ((pos - 0.5f) * metrics.heightPixels * 0.7f).toInt()
                 )
                 OverlayEdge.RIGHT -> Triple(
                     Gravity.END or Gravity.CENTER_VERTICAL,
-                    (config.overlayPaddingRightDp * density).toInt(),
+                    (config.overlayPaddingRightDp * marginScale * density).toInt(),
                     ((pos - 0.5f) * metrics.heightPixels * 0.7f).toInt()
                 )
                 OverlayEdge.TOP -> Triple(
                     Gravity.TOP or Gravity.CENTER_HORIZONTAL,
                     0,
-                    (config.overlayPaddingTopDp * density).toInt()
+                    (config.overlayPaddingTopDp * marginScale * density).toInt()
                 )
                 OverlayEdge.BOTTOM -> Triple(
                     Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
                     0,
-                    (config.overlayPaddingBottomDp * density).toInt()
+                    (config.overlayPaddingBottomDp * marginScale * density).toInt()
                 )
                 OverlayEdge.RANDOM -> Triple(
                     Gravity.END or Gravity.CENTER_VERTICAL,
@@ -112,6 +114,7 @@ class BlinkOverlayManager @Inject constructor(
                     BlinkOverlayView(
                         character = config.animalCharacter,
                         edge = resolvedEdge,
+                        blinkCount = config.blinkCount,
                         scale = config.overlayScale,
                         alpha = config.overlayAlpha,
                         isSoftNudge = isSoftNudge,

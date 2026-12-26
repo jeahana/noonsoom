@@ -3,6 +3,7 @@ package com.noonsoom.app.core.model
 data class BlinkConfig(
     val isServiceEnabled: Boolean = true,
     val blinkIntervalMinutes: Int = 5,
+    val blinkCount: Int = 2,
     val nudgeIntervalMinutes: Int = 20,
     val overlayEdge: OverlayEdge = OverlayEdge.RIGHT,
     val overlayVerticalPosition: Float = 0.45f,

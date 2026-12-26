@@ -29,6 +29,7 @@ class UserPreferencesRepository @Inject constructor(
     private object Keys {
         val IS_SERVICE_ENABLED = booleanPreferencesKey("is_service_enabled")
         val BLINK_INTERVAL_MINUTES = intPreferencesKey("blink_interval_minutes")
+        val BLINK_COUNT = intPreferencesKey("blink_count")
         val NUDGE_INTERVAL_MINUTES = intPreferencesKey("nudge_interval_minutes")
         val OVERLAY_EDGE = stringPreferencesKey("overlay_edge")
         val OVERLAY_VERTICAL_POSITION = floatPreferencesKey("overlay_vertical_position")
@@ -53,6 +54,7 @@ class UserPreferencesRepository @Inject constructor(
         BlinkConfig(
             isServiceEnabled = prefs[Keys.IS_SERVICE_ENABLED] ?: true,
             blinkIntervalMinutes = (prefs[Keys.BLINK_INTERVAL_MINUTES] ?: 5).coerceIn(1, 20),
+            blinkCount = (prefs[Keys.BLINK_COUNT] ?: 2).coerceIn(2, 5),
             nudgeIntervalMinutes = prefs[Keys.NUDGE_INTERVAL_MINUTES] ?: 20,
             overlayEdge = OverlayEdge.fromName(prefs[Keys.OVERLAY_EDGE]),
             overlayVerticalPosition = (prefs[Keys.OVERLAY_VERTICAL_POSITION] ?: 0.45f).coerceIn(0.2f, 0.8f),
@@ -80,6 +82,10 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setBlinkIntervalMinutes(minutes: Int) {
         context.noonsoomDataStore.edit { it[Keys.BLINK_INTERVAL_MINUTES] = minutes.coerceIn(1, 20) }
+    }
+
+    suspend fun setBlinkCount(count: Int) {
+        context.noonsoomDataStore.edit { it[Keys.BLINK_COUNT] = count.coerceIn(2, 5) }
     }
 
     suspend fun setNudgeIntervalMinutes(minutes: Int) {
