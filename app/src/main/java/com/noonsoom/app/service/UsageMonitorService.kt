@@ -162,7 +162,7 @@ class UsageMonitorService : LifecycleService() {
                 val nudgeIntervalSec = currentConfig.nudgeIntervalMinutes.coerceAtLeast(5) * 60
                 val blinkIntervalSec = currentConfig.blinkIntervalMinutes.coerceAtLeast(1) * 60
 
-                if (secondsSinceLastNudge >= nudgeIntervalSec) {
+                if (currentConfig.isTwentyRuleEnabled && secondsSinceLastNudge >= nudgeIntervalSec) {
                     secondsSinceLastNudge = 0
                     secondsSinceLastBlink = 0
                     triggerOverlayIfAllowed(isSoftNudge = true)

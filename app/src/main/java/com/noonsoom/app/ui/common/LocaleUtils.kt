@@ -4,7 +4,9 @@ import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import com.noonsoom.app.core.model.AppLanguage
@@ -32,7 +34,12 @@ fun Context.createLocalizedContext(language: AppLanguage): Context {
         setLocales(LocaleList(locale))
         setLayoutDirection(locale)
     }
-    return createConfigurationContext(config)
+    val resContext = createConfigurationContext(config)
+    // HiltViewModelFactory 및 Activity 탐색 체인을 유지하기 위해 baseContext(Activity)를 래핑
+    return object : ContextWrapper(this) {
+        override fun getResources(): Resources = resContext.resources
+        override fun getAssets(): AssetManager = resContext.assets
+    }
 }
 
 fun applyAppLocale(context: Context, language: AppLanguage) {

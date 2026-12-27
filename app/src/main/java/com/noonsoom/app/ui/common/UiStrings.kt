@@ -58,6 +58,8 @@ fun ExerciseType.titleRes(): Int = when (this) {
     ExerciseType.FOCUS_SHIFT -> R.string.ex_focus_title
     ExerciseType.PURSUIT_SACCADE -> R.string.ex_pursuit_title
     ExerciseType.BLINK_BREATHE -> R.string.ex_breathe_title
+    ExerciseType.PALMING -> R.string.ex_palming_title
+    ExerciseType.CONVERGENCE -> R.string.ex_convergence_title
 }
 
 @StringRes
@@ -65,17 +67,22 @@ fun ExerciseType.subtitleRes(): Int = when (this) {
     ExerciseType.FOCUS_SHIFT -> R.string.ex_focus_sub
     ExerciseType.PURSUIT_SACCADE -> R.string.ex_pursuit_sub
     ExerciseType.BLINK_BREATHE -> R.string.ex_breathe_sub
+    ExerciseType.PALMING -> R.string.ex_palming_sub
+    ExerciseType.CONVERGENCE -> R.string.ex_convergence_sub
 }
 
 @StringRes
 fun ExerciseType.metricLabelRes(): Int = when (this) {
     ExerciseType.FOCUS_SHIFT -> R.string.ex_focus_metric
-    ExerciseType.PURSUIT_SACCADE -> R.string.ex_pursuit_metric
+    ExerciseType.PURSUIT_SACCADE -> R.string.ex_breathe_metric
     ExerciseType.BLINK_BREATHE -> R.string.ex_breathe_metric
+    ExerciseType.PALMING -> R.string.ex_breathe_metric
+    ExerciseType.CONVERGENCE -> R.string.ex_breathe_metric
 }
 
 @StringRes
 fun PursuitPattern.nameRes(): Int = when (this) {
+    PursuitPattern.COMBO -> R.string.pattern_combo
     PursuitPattern.LEMNISCATE -> R.string.pattern_lemniscate
     PursuitPattern.LISSAJOUS -> R.string.pattern_lissajous
     PursuitPattern.SPIRAL -> R.string.pattern_spiral
@@ -84,6 +91,7 @@ fun PursuitPattern.nameRes(): Int = when (this) {
 
 @StringRes
 fun PursuitPattern.descRes(): Int = when (this) {
+    PursuitPattern.COMBO -> R.string.pattern_combo_desc
     PursuitPattern.LEMNISCATE -> R.string.pattern_lemniscate_desc
     PursuitPattern.LISSAJOUS -> R.string.pattern_lissajous_desc
     PursuitPattern.SPIRAL -> R.string.pattern_spiral_desc

@@ -1,0 +1,65 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="98dp"
+    android:height="154dp"
+    android:viewportWidth="98"
+    android:viewportHeight="154">
+    <!-- Warm Focus Glow -->
+    <path
+        android:fillAlpha="0.16"
+        android:fillColor="#FFB4A9"
+        android:pathData="M40,56a22,22 0 1,0 44,0a22,22 0 1,0 -44,0" />
+    <!-- Torso / Sweater -->
+    <path
+        android:fillColor="#23483D"
+        android:pathData="M8,154C10,124 20,112 34,112C45,112 52,124 54,154H8Z" />
+    <!-- Neck -->
+    <path
+        android:fillColor="#D9B29C"
+        android:pathData="M28,64h1a5,5 0 0,1 5,5v5a5,5 0 0,1 -5,5h-1a5,5 0 0,1 -5,-5v-5a5,5 0 0,1 5,-5z" />
+    <!-- Head -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M11,48a18,18 0 1,0 36,0a18,18 0 1,0 -36,0" />
+    <!-- Hair -->
+    <path
+        android:fillColor="#272B29"
+        android:pathData="M11,46C11,33 20,25 31,25C39,25 45,30 47,38C41,34 32,34 25,37C19,40 15,46 14,54C12,52 11,49 11,46Z" />
+    <!-- Focused Eye -->
+    <path
+        android:fillColor="#272B29"
+        android:pathData="M35.7,47a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0" />
+    <!-- Tight Sightline -->
+    <path
+        android:pathData="M41,47L58,54"
+        android:strokeColor="#FFB4A9"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+    <!-- Bent Arm Pulling Close -->
+    <path
+        android:pathData="M35,124L54,108L60,78"
+        android:strokeColor="#2D5A4C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="9" />
+    <!-- Hand -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M55,76a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+    <!-- Smartphone at 15cm -->
+    <path
+        android:fillColor="#181C1B"
+        android:pathData="M59,42h6a3,3 0 0,1 3,3v26a3,3 0 0,1 -3,3h-6a3,3 0 0,1 -3,-3v-26a3,3 0 0,1 3,-3z"
+        android:strokeColor="#FFB4A9"
+        android:strokeWidth="1.8" />
+    <!-- Target Dot -->
+    <path
+        android:fillColor="#FFB4A9"
+        android:pathData="M59,56a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
+    <!-- Pull-in Arrow -->
+    <path
+        android:pathData="M84,56H72M72,56L76,52M72,56L76,60"
+        android:strokeColor="#FFB4A9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+</vector>

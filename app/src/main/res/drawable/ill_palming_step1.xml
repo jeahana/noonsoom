@@ -1,0 +1,81 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="98dp"
+    android:height="154dp"
+    android:viewportWidth="98"
+    android:viewportHeight="154">
+    <!-- Soft Warm Glow Behind Hands -->
+    <path
+        android:fillAlpha="0.18"
+        android:fillColor="#FFB4A9"
+        android:pathData="M25,108a24,24 0 1,0 48,0a24,24 0 1,0 -48,0" />
+    <!-- Shoulders / Sweater -->
+    <path
+        android:fillColor="#23483D"
+        android:pathData="M16,154C18,128 31,118 49,118C67,118 80,128 82,154H16Z" />
+    <!-- Neck -->
+    <path
+        android:fillColor="#D9B29C"
+        android:pathData="M48,64h2a5,5 0 0,1 5,5v4a5,5 0 0,1 -5,5h-2a5,5 0 0,1 -5,-5v-4a5,5 0 0,1 5,-5z" />
+    <!-- Head -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M29,48a20,20 0 1,0 40,0a20,20 0 1,0 -40,0" />
+    <!-- Hair -->
+    <path
+        android:fillColor="#272B29"
+        android:pathData="M29,46C29,33 38,24 49,24C60,24 69,33 69,46C65,38 56,35 49,35C42,35 33,38 29,46Z" />
+    <!-- Calm Eyes & Smile -->
+    <path
+        android:pathData="M40,48C41.5,50 44,50 45.5,48"
+        android:strokeColor="#3F4945"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M52.5,48C54,50 56.5,50 58,48"
+        android:strokeColor="#3F4945"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M45,57C47.5,59 50.5,59 53,57"
+        android:strokeColor="#965046"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <!-- Arms -->
+    <path
+        android:pathData="M24,142L38,110"
+        android:strokeColor="#2D5A4C"
+        android:strokeLineCap="round"
+        android:strokeWidth="10" />
+    <path
+        android:pathData="M74,142L60,110"
+        android:strokeColor="#2D5A4C"
+        android:strokeLineCap="round"
+        android:strokeWidth="10" />
+    <!-- Rubbing Hands -->
+    <group
+        android:pivotX="47"
+        android:pivotY="108"
+        android:rotation="-12">
+        <path
+            android:fillColor="#E3BFA9"
+            android:pathData="M39,108a8,13 0 1,0 16,0a8,13 0 1,0 -16,0"
+            android:strokeColor="#101413"
+            android:strokeWidth="1.2" />
+    </group>
+    <group
+        android:pivotX="52"
+        android:pivotY="108"
+        android:rotation="12">
+        <path
+            android:fillColor="#D9B29C"
+            android:pathData="M44,108a8,13 0 1,0 16,0a8,13 0 1,0 -16,0"
+            android:strokeColor="#101413"
+            android:strokeWidth="1.2" />
+    </group>
+    <!-- Warmth Sparks -->
+    <path
+        android:pathData="M49,87V80M41,90L37,85M57,90L61,85"
+        android:strokeColor="#FFB4A9"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+</vector>

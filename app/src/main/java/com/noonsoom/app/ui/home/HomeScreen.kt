@@ -1,7 +1,9 @@
 package com.noonsoom.app.ui.home
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,37 +11,58 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noonsoom.app.R
-import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.ui.common.OrganicCard
+import com.noonsoom.app.ui.common.OrganicScreenHeader
 import com.noonsoom.app.ui.common.nameRes
-import com.noonsoom.app.ui.common.subtitleRes
-import com.noonsoom.app.ui.common.titleRes
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
-    onStartExercise: (ExerciseType) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +70,10 @@ fun HomeScreen(
     val continuousSec = state.runtime.continuousActiveSeconds % 60
     val today = state.todayUsage
     val charName = stringResource(state.config.animalCharacter.nameRes())
+    val isActive = state.config.isServiceEnabled && !state.runtime.isPaused
+    val isDark = MaterialTheme.colorScheme.background.red < 0.2f
+
+    var showTwentyPreview by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -55,66 +82,254 @@ fun HomeScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = stringResource(R.string.home_title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        // 1. 상단 헤더 ("눈숨" + 우측 "● 보호 활성" 배지)
+        OrganicScreenHeader(
+            title = stringResource(R.string.app_name),
+            trailing = {
+                val badgeBg = if (isActive) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                }
+                val dotColor = if (isActive) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outline
+                }
+                val badgeText = when {
+                    !state.config.isServiceEnabled -> stringResource(R.string.home_status_off)
+                    state.runtime.isPaused -> stringResource(R.string.home_status_paused)
+                    else -> stringResource(R.string.home_badge_active)
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = badgeBg
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(dotColor)
+                        )
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isActive) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+            }
         )
 
-        // 마스터 케어 상태 카드
-        Card(
+        // 2. 실시간 눈 보호 히어로 카드
+        val heroBg = if (isDark) {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
+        val glowColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.25f else 0.55f)
+
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            shape = RoundedCornerShape(28.dp),
+            color = heroBg,
+            shadowElevation = if (isDark) 0.dp else 2.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(glowColor, Color.Transparent),
+                            center = Offset(780f, 120f),
+                            radius = 650f
+                        )
+                    )
+                    .padding(20.dp)
             ) {
-                AnimalCharacterCanvas(
-                    character = state.config.animalCharacter,
-                    blinkProgress = 0f,
-                    size = 64.dp
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = if (state.config.isServiceEnabled) {
-                            if (state.runtime.isPaused) {
-                                stringResource(R.string.home_status_paused)
-                            } else {
-                                stringResource(R.string.home_status_watching, charName)
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Visibility,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.home_eyebrow_live),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
-                        } else {
-                            stringResource(R.string.home_status_off)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.home_status_detail,
-                            continuousMin,
-                            continuousSec,
-                            state.config.blinkIntervalMinutes
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                    )
+                            Text(
+                                text = if (state.config.isServiceEnabled) {
+                                    if (state.runtime.isPaused) {
+                                        stringResource(R.string.home_status_paused)
+                                    } else {
+                                        stringResource(R.string.home_status_watching, charName)
+                                    }
+                                } else {
+                                    stringResource(R.string.home_status_off)
+                                },
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.home_status_detail,
+                                    continuousMin,
+                                    continuousSec,
+                                    state.config.blinkIntervalMinutes
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = state.config.isServiceEnabled,
+                            onCheckedChange = viewModel::toggleService,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(106.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AnimalCharacterCanvas(
+                            character = state.config.animalCharacter,
+                            blinkProgress = 0f,
+                            size = 96.dp
+                        )
+                    }
+
+                    Button(
+                        onClick = viewModel::previewBlink,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.home_preview_btn, charName),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-                Switch(
-                    checked = state.config.isServiceEnabled,
-                    onCheckedChange = viewModel::toggleService
-                )
             }
         }
 
-        // 오늘의 요약
+        // 3. 20-20-20 원거리 휴식 카드 (ON/OFF + 미리보기)
+        OrganicCard {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_twenty_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(R.string.home_twenty_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Switch(
+                        checked = state.config.isTwentyRuleEnabled,
+                        onCheckedChange = viewModel::toggleTwentyRule,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = { showTwentyPreview = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp),
+                    shape = CircleShape,
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Timer,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.home_twenty_preview),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        // 4. 오늘의 요약 (3열 좌측 정렬 화이트 카드)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             SummaryMetricCard(
                 label = stringResource(R.string.home_metric_blinks),
@@ -132,37 +347,98 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f)
             )
         }
-
-        FilledTonalButton(
-            onClick = viewModel::previewBlink,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Rounded.Visibility, contentDescription = null)
-            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            Text(stringResource(R.string.home_preview_btn, charName))
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = stringResource(R.string.home_quick_exercise),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-
-        ExerciseType.entries.forEach { type ->
-            val durationBadge = when (type) {
-                ExerciseType.FOCUS_SHIFT -> stringResource(R.string.unit_times, state.config.focusShiftSets)
-                ExerciseType.PURSUIT_SACCADE -> stringResource(R.string.unit_sec, state.config.pursuitDurationSeconds)
-                ExerciseType.BLINK_BREATHE -> stringResource(R.string.unit_sec, state.config.breatheDurationSeconds)
-            }
-            QuickExerciseCard(
-                type = type,
-                durationBadge = durationBadge,
-                onClick = { onStartExercise(type) }
-            )
-        }
     }
+
+    if (showTwentyPreview) {
+        TwentyRulePreviewDialog(
+            onStartCue = {
+                viewModel.haptic.pulseSingle()
+                viewModel.sound.playSoftLowCue()
+            },
+            onFinishCue = {
+                viewModel.haptic.pulseSingle()
+                viewModel.sound.playSoftHighCue()
+            },
+            onDismiss = { showTwentyPreview = false }
+        )
+    }
+}
+
+@Composable
+private fun TwentyRulePreviewDialog(
+    onStartCue: () -> Unit,
+    onFinishCue: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var secondsLeft by remember { mutableIntStateOf(20) }
+    val isDone = secondsLeft == 0
+
+    val view = LocalView.current
+    DisposableEffect(view, isDone) {
+        view.keepScreenOn = !isDone
+        onDispose { view.keepScreenOn = false }
+    }
+
+    LaunchedEffect(Unit) {
+        onStartCue()
+        while (secondsLeft > 0) {
+            delay(1000L)
+            secondsLeft--
+        }
+        onFinishCue()
+        delay(500L)
+        onDismiss()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Timer,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = {
+            Text(
+                text = stringResource(R.string.home_twenty_title),
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = if (isDone) {
+                        stringResource(R.string.home_twenty_done)
+                    } else {
+                        stringResource(R.string.home_twenty_desc)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(R.string.unit_sec, secondsLeft),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                LinearProgressIndicator(
+                    progress = { ((20 - secondsLeft) / 20f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_close), fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
 
 @Composable
@@ -171,77 +447,26 @@ private fun SummaryMetricCard(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    OrganicCard(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        cornerRadius = 20.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 14.dp, horizontal = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuickExerciseCard(
-    type: ExerciseType,
-    durationBadge: String,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(type.titleRes()),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = durationBadge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Text(
-                    text = stringResource(type.subtitleRes()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                imageVector = Icons.Rounded.PlayArrow,
-                contentDescription = stringResource(R.string.common_start),
-                tint = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

@@ -57,6 +57,7 @@ fun ProUpgradeDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 ProBenefitItem(stringResource(R.string.pro_benefit_animals))
+                ProBenefitItem(stringResource(R.string.pro_benefit_overlay))
                 ProBenefitItem(stringResource(R.string.pro_benefit_stats))
                 ProBenefitItem(stringResource(R.string.pro_benefit_lifetime))
             }

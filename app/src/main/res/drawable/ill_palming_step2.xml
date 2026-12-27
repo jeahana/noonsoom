@@ -1,0 +1,55 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="98dp"
+    android:height="154dp"
+    android:viewportWidth="98"
+    android:viewportHeight="154">
+    <!-- Shoulders / Sweater -->
+    <path
+        android:fillColor="#23483D"
+        android:pathData="M16,154C18,128 31,118 49,118C67,118 80,128 82,154H16Z" />
+    <!-- Neck -->
+    <path
+        android:fillColor="#D9B29C"
+        android:pathData="M48,64h2a5,5 0 0,1 5,5v4a5,5 0 0,1 -5,5h-2a5,5 0 0,1 -5,-5v-4a5,5 0 0,1 5,-5z" />
+    <!-- Head -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M29,48a20,20 0 1,0 40,0a20,20 0 1,0 -40,0" />
+    <!-- Hair -->
+    <path
+        android:fillColor="#272B29"
+        android:pathData="M29,46C29,33 38,24 49,24C60,24 69,33 69,46C65,38 56,35 49,35C42,35 33,38 29,46Z" />
+    <!-- Arms Raised -->
+    <path
+        android:pathData="M22,142C20,116 26,92 36,74"
+        android:strokeColor="#2D5A4C"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+    <path
+        android:pathData="M76,142C78,116 72,92 62,74"
+        android:strokeColor="#2D5A4C"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+    <!-- Cupped Palms Over Eyes -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M31,66C29,52 33,38 41,36C46,35 48,44 47,56C46,65 41,72 35,72Z"
+        android:strokeColor="#101413"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M67,66C69,52 65,38 57,36C52,35 50,44 51,56C52,65 57,72 63,72Z"
+        android:strokeColor="#101413"
+        android:strokeWidth="1.2" />
+    <!-- Soft Sage Dome Highlight -->
+    <path
+        android:pathData="M35,44C40,40 45,41 46,45"
+        android:strokeColor="#88D5BC"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M52,45C53,41 58,40 63,44"
+        android:strokeColor="#88D5BC"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+</vector>

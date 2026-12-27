@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="98dp"
+    android:height="154dp"
+    android:viewportWidth="98"
+    android:viewportHeight="154">
+    <!-- Calm Dark Aura Rings -->
+    <path
+        android:pathData="M13,60a36,36 0 1,0 72,0a36,36 0 1,0 -72,0"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#1D705B"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillAlpha="0.22"
+        android:fillColor="#1D705B"
+        android:pathData="M22,60a27,27 0 1,0 54,0a27,27 0 1,0 -54,0" />
+    <!-- Serene Silhouette -->
+    <path
+        android:fillAlpha="0.7"
+        android:fillColor="#1D705B"
+        android:pathData="M22,154C24,130 35,120 49,120C63,120 74,130 76,154H22Z" />
+    <path
+        android:fillColor="#23483D"
+        android:pathData="M31,58a18,18 0 1,0 36,0a18,18 0 1,0 -36,0"
+        android:strokeColor="#88D5BC"
+        android:strokeWidth="1.5" />
+    <!-- Closed Eyes -->
+    <path
+        android:pathData="M41,58C42.5,60.5 45,60.5 46.5,58"
+        android:strokeColor="#A2F0D6"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M51.5,58C53,60.5 55.5,60.5 57,58"
+        android:strokeColor="#A2F0D6"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <!-- Breath Wave -->
+    <path
+        android:pathData="M24,98C34,88 42,88 49,98C56,108 64,108 74,98"
+        android:strokeColor="#88D5BC"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+    <!-- Sound & Vibration Bars -->
+    <path
+        android:pathData="M36,114V110M43,116V108M49,118V106M55,116V108M62,114V110"
+        android:strokeColor="#FFB4A9"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+</vector>

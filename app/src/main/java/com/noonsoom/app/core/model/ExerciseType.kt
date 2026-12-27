@@ -16,15 +16,29 @@ enum class ExerciseType(
     ),
     PURSUIT_SACCADE(
         title = "안구 추적·도약 운동",
-        subtitle = "가로 화면에서 4종 궤적을 따라가며 외안근을 스트레칭합니다.",
-        durationLabel = "약 1분",
-        metricLabel = "반응속도",
-        metricUnit = "ms"
+        subtitle = "4종 궤적을 따라가며 외안근을 스트레칭합니다.",
+        durationLabel = "40초",
+        metricLabel = "완료율",
+        metricUnit = "%"
     ),
     BLINK_BREATHE(
         title = "눈숨 스트레칭",
         subtitle = "동물 캐릭터와 함께 천천히 눈을 감고 뜨며 안구를 촉촉하게 쉬어줍니다.",
         durationLabel = "60초",
+        metricLabel = "완료율",
+        metricUnit = "%"
+    ),
+    PALMING(
+        title = "팔밍 암실 휴식",
+        subtitle = "따뜻한 손바닥으로 눈을 가볍게 덮어 빛을 차단하고 깊게 호흡하며 이완합니다.",
+        durationLabel = "45초",
+        metricLabel = "완료율",
+        metricUnit = "%"
+    ),
+    CONVERGENCE(
+        title = "근점 폭주 훈련",
+        subtitle = "스마트폰을 천천히 당겼다 밀며 초점을 맞추는 양안 폭주 근육 훈련입니다.",
+        durationLabel = "50초",
         metricLabel = "완료율",
         metricUnit = "%"
     );
@@ -36,10 +50,23 @@ enum class ExerciseType(
 }
 
 enum class PursuitPattern(val displayName: String, val description: String) {
+    COMBO("종합운동", "선택한 궤적 패턴을 순차적으로 수행"),
     LEMNISCATE("무한대 곡선 (∞)", "부드러운 8자 궤적 추적"),
     LISSAJOUS("리사주 궤적 (3:2)", "입체 교차 곡선 추적"),
     SPIRAL("원근 나선형", "크기가 변하는 나선 궤적"),
-    SACCADE("고속 도약", "랜덤 위치로 빠른 시선 이동")
+    SACCADE("고속 도약", "랜덤 위치로 빠른 시선 이동");
+
+    companion object {
+        val basePatterns: List<PursuitPattern> = listOf(LEMNISCATE, LISSAJOUS, SPIRAL, SACCADE)
+
+        fun parseComboSet(raw: String?): Set<PursuitPattern> {
+            if (raw.isNullOrBlank()) return basePatterns.toSet()
+            val parsed = raw.split(",")
+                .mapNotNull { token -> basePatterns.firstOrNull { it.name == token.trim() } }
+                .toSet()
+            return parsed.ifEmpty { basePatterns.toSet() }
+        }
+    }
 }
 
 enum class OverlayEdge(val displayName: String) {
@@ -51,7 +78,7 @@ enum class OverlayEdge(val displayName: String) {
 
     companion object {
         fun fromName(name: String?): OverlayEdge =
-            entries.firstOrNull { it.name == name } ?: RIGHT
+            entries.firstOrNull { it.name == name } ?: TOP
     }
 }
 

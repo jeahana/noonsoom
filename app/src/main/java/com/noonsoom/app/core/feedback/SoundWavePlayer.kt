@@ -65,6 +65,8 @@ class SoundWavePlayer @Inject constructor() {
 
     fun playNearCue() = playSoftWave(frequencyHz = 440.0, durationMs = 220)
     fun playFarCue() = playSoftWave(frequencyHz = 660.0, durationMs = 280)
+    fun playSoftLowCue() = playSoftWave(frequencyHz = 392.0, durationMs = 240)
+    fun playSoftHighCue() = playSoftWave(frequencyHz = 622.25, durationMs = 220)
     fun playCompleteCue() {
         scope.launch {
             playSoftWave(frequencyHz = 523.25, durationMs = 180)

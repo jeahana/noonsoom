@@ -2,10 +2,11 @@ package com.noonsoom.app.core.model
 
 data class BlinkConfig(
     val isServiceEnabled: Boolean = true,
+    val isTwentyRuleEnabled: Boolean = true,
     val blinkIntervalMinutes: Int = 5,
     val blinkCount: Int = 2,
     val nudgeIntervalMinutes: Int = 20,
-    val overlayEdge: OverlayEdge = OverlayEdge.RIGHT,
+    val overlayEdge: OverlayEdge = OverlayEdge.TOP,
     val overlayVerticalPosition: Float = 0.45f,
     val overlayScale: Float = 1.0f,
     val overlayAlpha: Float = 1.0f,
@@ -22,8 +23,10 @@ data class BlinkConfig(
     val focusShiftSets: Int = 8,
     val pursuitDurationSeconds: Int = 40,
     val breatheDurationSeconds: Int = 60,
+    val comboPursuitPatterns: Set<PursuitPattern> = PursuitPattern.basePatterns.toSet(),
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val exerciseThemeMode: AppThemeMode = AppThemeMode.DARK,
     val isProUnlocked: Boolean = false
 ) {
     fun isWithinDnd(currentMinutesOfDay: Int): Boolean {

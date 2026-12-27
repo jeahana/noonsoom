@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +39,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,6 +85,13 @@ fun FocusShiftScreen(
     var totalResponseMs by remember { mutableLongStateOf(0L) }
     var wrongHint by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
+
+    // 운동 진행 중 화면 자동 꺼짐 방지
+    val view = LocalView.current
+    DisposableEffect(view, phase) {
+        view.keepScreenOn = phase != FocusPhase.DONE
+        onDispose { view.keepScreenOn = false }
+    }
 
     fun handleRingTap(tapOffset: Offset, boxWidth: Float, boxHeight: Float) {
         if (phase != FocusPhase.NEAR) return
@@ -141,20 +150,21 @@ fun FocusShiftScreen(
                 if (currentSet > 1) {
                     val nextChoices = LandoltDirection.entries.filter { it != targetDirection }
                     targetDirection = nextChoices[Random.nextInt(nextChoices.size)]
-                    viewModel.haptic.pulsePhaseTransition()
-                    viewModel.sound.playNearCue()
                 }
             }
 
             FocusPhase.FAR -> {
                 viewModel.haptic.pulsePhaseTransition()
-                viewModel.sound.playFarCue()
+                viewModel.sound.playSoftLowCue()
                 remainingSec = farDurationSec
                 while (remainingSec > 0) {
                     delay(1000L)
                     remainingSec--
                 }
                 if (currentSet < totalSets) {
+                    // 원거리 종료 시 부드러운 높은 톤 + 짧은 진동으로 화면 복귀 안내
+                    viewModel.haptic.pulseSingle()
+                    viewModel.sound.playSoftHighCue()
                     currentSet++
                     phase = FocusPhase.NEAR
                 } else {

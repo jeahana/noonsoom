@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.noonsoom.app.core.database.DailyUsageEntity
 import com.noonsoom.app.core.database.ExerciseRepository
 import com.noonsoom.app.core.datastore.UserPreferencesRepository
+import com.noonsoom.app.core.feedback.HapticFeedbackManager
+import com.noonsoom.app.core.feedback.SoundWavePlayer
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.service.BlinkOverlayManager
 import com.noonsoom.app.service.MonitorRuntimeState
@@ -32,7 +34,9 @@ class HomeViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     exerciseRepository: ExerciseRepository,
     runtimeState: ServiceRuntimeState,
-    private val overlayManager: BlinkOverlayManager
+    private val overlayManager: BlinkOverlayManager,
+    val haptic: HapticFeedbackManager,
+    val sound: SoundWavePlayer
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -55,6 +59,12 @@ class HomeViewModel @Inject constructor(
             } else {
                 UsageMonitorService.stop(context)
             }
+        }
+    }
+
+    fun toggleTwentyRule(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setTwentyRuleEnabled(enabled)
         }
     }
 

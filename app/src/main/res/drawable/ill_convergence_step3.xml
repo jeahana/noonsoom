@@ -1,0 +1,60 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="98dp"
+    android:height="154dp"
+    android:viewportWidth="98"
+    android:viewportHeight="154">
+    <!-- Torso / Sweater -->
+    <path
+        android:fillColor="#23483D"
+        android:pathData="M8,154C10,124 20,112 34,112C45,112 52,124 54,154H8Z" />
+    <!-- Neck -->
+    <path
+        android:fillColor="#D9B29C"
+        android:pathData="M28,64h1a5,5 0 0,1 5,5v5a5,5 0 0,1 -5,5h-1a5,5 0 0,1 -5,-5v-5a5,5 0 0,1 5,-5z" />
+    <!-- Head -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M11,48a18,18 0 1,0 36,0a18,18 0 1,0 -36,0" />
+    <!-- Hair -->
+    <path
+        android:fillColor="#272B29"
+        android:pathData="M11,46C11,33 20,25 31,25C39,25 45,30 47,38C41,34 32,34 25,37C19,40 15,46 14,54C12,52 11,49 11,46Z" />
+    <!-- Relaxed Eye -->
+    <path
+        android:fillColor="#272B29"
+        android:pathData="M35.8,47a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <!-- Relaxing Sightline -->
+    <path
+        android:pathData="M42,47.2L46,47.9M50,48.6L54,49.3M58,50.0L62,50.7M66,51.4L70,52.1M74,52.8L78,53.5"
+        android:strokeColor="#88D5BC"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <!-- Extended Arm Pushing Out -->
+    <path
+        android:pathData="M36,122L62,96L82,76"
+        android:strokeColor="#2D5A4C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="9" />
+    <!-- Hand -->
+    <path
+        android:fillColor="#E3BFA9"
+        android:pathData="M77,75a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+    <!-- Smartphone -->
+    <path
+        android:fillColor="#181C1B"
+        android:pathData="M81,42h6a3,3 0 0,1 3,3v26a3,3 0 0,1 -3,3h-6a3,3 0 0,1 -3,-3v-26a3,3 0 0,1 3,-3z"
+        android:strokeColor="#88D5BC"
+        android:strokeWidth="1.6" />
+    <!-- Target Dot -->
+    <path
+        android:fillColor="#88D5BC"
+        android:pathData="M81.2,56a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0" />
+    <!-- Push-out Arrow -->
+    <path
+        android:pathData="M56,32H74M74,32L70,28M74,32L70,36"
+        android:strokeColor="#88D5BC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8" />
+</vector>

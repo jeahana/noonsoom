@@ -52,6 +52,11 @@ class MainActivity : ComponentActivity() {
                 AppThemeMode.LIGHT -> false
                 AppThemeMode.DARK -> true
             }
+            val exerciseDarkTheme = when (config.exerciseThemeMode) {
+                AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.DARK -> true
+            }
 
             val baseContext = LocalContext.current
             val localizedContext = remember(config.appLanguage, baseContext) {
@@ -101,6 +106,8 @@ class MainActivity : ComponentActivity() {
                     startDestination?.let { start ->
                         NoonsoomNavGraph(
                             startDestination = start,
+                            isAppDarkTheme = darkTheme,
+                            isExerciseDarkTheme = exerciseDarkTheme,
                             onOnboardingCompleted = {
                                 lifecycleScope.launch {
                                     preferencesRepository.setOnboardingCompleted(true)

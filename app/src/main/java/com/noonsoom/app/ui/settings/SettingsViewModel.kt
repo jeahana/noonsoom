@@ -98,6 +98,10 @@ class SettingsViewModel @Inject constructor(
         preferencesRepository.setThemeMode(mode)
     }
 
+    fun setExerciseThemeMode(mode: AppThemeMode) = viewModelScope.launch {
+        preferencesRepository.setExerciseThemeMode(mode)
+    }
+
     fun previewOverlay() {
         overlayManager.showBlinkOverlay(config.value, isSoftNudge = false)
     }

@@ -11,8 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,29 +25,27 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Policy
-import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -75,8 +71,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -88,6 +82,11 @@ import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.core.model.AppLanguage
 import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.OverlayEdge
+import com.noonsoom.app.ui.common.OrganicCard
+import com.noonsoom.app.ui.common.OrganicDivider
+import com.noonsoom.app.ui.common.OrganicInlineStepper
+import com.noonsoom.app.ui.common.OrganicScreenHeader
+import com.noonsoom.app.ui.common.OrganicSegmentedCapsule
 import com.noonsoom.app.ui.common.PermissionUtils
 import com.noonsoom.app.ui.common.ProUpgradeDialog
 import com.noonsoom.app.ui.common.applyAppLocale
@@ -96,8 +95,9 @@ import com.noonsoom.app.ui.common.labelRes
 import com.noonsoom.app.ui.common.nameRes
 import com.noonsoom.app.ui.common.nativeLabel
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
@@ -143,249 +143,387 @@ fun SettingsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = stringResource(R.string.set_title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        OrganicScreenHeader(
+            title = stringResource(R.string.set_title),
+            trailing = if (config.isProUnlocked) {
+                {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "PRO",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            } else {
+                null
+            }
         )
 
-        // 9종 동물 캐릭터 선택 (3x3 그리드)
-        Text(
-            text = stringResource(R.string.set_animals_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-        AnimalCharacter.entries.chunked(3).forEach { rowItems ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                rowItems.forEach { character ->
-                    val selected = config.animalCharacter == character
-                    val isLocked = character.isProOnly && !config.isProUnlocked
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable {
-                                if (isLocked) {
-                                    showProDialog = true
-                                } else {
-                                    viewModel.setCharacter(character)
-                                }
-                            },
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (selected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            }
-                        ),
-                        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+        // 9종 동물 캐릭터 선택 (시안 4: 26dp 둥근 필-타일 + 체크/자물쇠 캡슐 배지 + 소프트 민트 미리보기 버튼)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(R.string.set_animals_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            val isDark = MaterialTheme.colorScheme.background.red < 0.2f
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AnimalCharacter.entries.chunked(3).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .alpha(if (isLocked) 0.55f else 1f)
-                                    .padding(vertical = 10.dp, horizontal = 6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                AnimalCharacterCanvas(
-                                    character = character,
-                                    blinkProgress = 0f,
-                                    size = 56.dp
-                                )
-                                Text(
-                                    text = stringResource(character.nameRes()),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                )
+                        rowItems.forEach { character ->
+                            val selected = config.animalCharacter == character
+                            val isLocked = character.isProOnly && !config.isProUnlocked
+                            val tileBg = when {
+                                selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.85f else 0.72f)
+                                isLocked -> if (isDark) {
+                                    MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.72f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerLowest
+                                }
+                                else -> MaterialTheme.colorScheme.surfaceContainerLow
                             }
-                            if (isLocked) {
-                                Row(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Lock,
-                                        contentDescription = "Pro",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(13.dp)
-                                    )
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(86.dp)
+                                    .clip(RoundedCornerShape(26.dp))
+                                    .clickable {
+                                        if (isLocked) {
+                                            showProDialog = true
+                                        } else {
+                                            viewModel.setCharacter(character)
+                                        }
+                                    },
+                                shape = RoundedCornerShape(26.dp),
+                                color = tileBg,
+                                border = BorderStroke(
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                    }
+                                )
+                            ) {
+                                Box(modifier = Modifier.fillMaxSize()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .alpha(if (isLocked) 0.65f else 1f)
+                                            .padding(horizontal = 8.dp, vertical = 12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        AnimalCharacterCanvas(
+                                            character = character,
+                                            blinkProgress = 0f,
+                                            modifier = Modifier.size(width = 54.dp, height = 28.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = stringResource(character.nameRes()),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else if (isLocked) {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            }
+                                        )
+                                    }
+                                    if (selected) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(top = 8.dp, end = 8.dp)
+                                                .size(20.dp)
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                                modifier = Modifier.size(13.dp)
+                                            )
+                                        }
+                                    } else if (isLocked) {
+                                        Surface(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(top = 8.dp, end = 8.dp),
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainer
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Lock,
+                                                contentDescription = "Pro",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                                modifier = Modifier
+                                                    .padding(horizontal = 6.dp, vertical = 3.dp)
+                                                    .size(12.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // 지금 눈 깜박임 미리보기 버튼
-        Button(
-            onClick = viewModel::previewOverlay,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-        ) {
-            Icon(Icons.Rounded.Visibility, contentDescription = null)
-            Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-            Text(stringResource(R.string.set_preview_btn), fontWeight = FontWeight.SemiBold)
-        }
-
-        // 깜박임 횟수
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.set_blink_count), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(2, 3, 4, 5).forEach { count ->
-                    FilterChip(
-                        selected = config.blinkCount == count,
-                        onClick = { viewModel.setBlinkCount(count) },
-                        label = { Text(stringResource(R.string.unit_times, count)) }
-                    )
-                }
+            // 소프트 민트 톤 풀 필 미리보기 버튼 (시안 4)
+            FilledTonalButton(
+                onClick = viewModel::previewOverlay,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = CircleShape,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Icon(Icons.Outlined.PlayCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.set_preview_btn), fontWeight = FontWeight.Bold)
             }
         }
 
-        // 등장 위치
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.set_overlay_edge), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+        // 통일된 슬라이더 없는 오버레이 & 깜박임 제어 그룹 카드 (Direction 4)
+        OrganicCard {
+            // 1. 깜박임 횟수
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OverlayEdge.entries.forEach { edge ->
-                    FilterChip(
-                        selected = config.overlayEdge == edge,
-                        onClick = { viewModel.setOverlayEdge(edge) },
-                        label = { Text(stringResource(edge.labelRes())) }
-                    )
-                }
-            }
-        }
-
-        // 세로 위치 (위/아래 방향에서는 제외) / 크기 / 투명도 슬라이더
-        if (config.overlayEdge != OverlayEdge.TOP && config.overlayEdge != OverlayEdge.BOTTOM) {
-            SliderSettingItem(
-                label = stringResource(R.string.set_vertical_pos, (config.overlayVerticalPosition * 100).toInt()),
-                value = config.overlayVerticalPosition,
-                range = 0.2f..0.8f,
-                onValueChange = viewModel::setVerticalPosition
-            )
-        }
-        // 캐릭터 크기 (70% ~ 500% + 프리셋)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(R.string.set_char_size), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = "${(config.overlayScale * 100).roundToInt()}%",
+                    text = stringResource(R.string.set_blink_count),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.SemiBold
+                )
+                OrganicSegmentedCapsule(
+                    options = listOf(2, 3, 4, 5),
+                    selected = config.blinkCount,
+                    labelProvider = { count -> stringResource(R.string.unit_times, count) },
+                    lockedPredicate = { count -> !config.isProUnlocked && count > 2 },
+                    onSelect = { count ->
+                        if (!config.isProUnlocked && count > 2) {
+                            showProDialog = true
+                        } else {
+                            viewModel.setBlinkCount(count)
+                        }
+                    }
                 )
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                listOf(1.0f, 2.0f, 3.0f, 4.0f, 5.0f).forEach { preset ->
-                    FilterChip(
-                        selected = abs(config.overlayScale - preset) < 0.01f,
-                        onClick = { viewModel.setScale(preset) },
-                        label = { Text("${(preset * 100).roundToInt()}%") }
-                    )
-                }
-            }
-            Slider(
-                value = config.overlayScale,
-                onValueChange = viewModel::setScale,
-                valueRange = 0.7f..5.0f
-            )
-        }
 
-        // 투명도 (40% ~ 100% + 프리셋)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            OrganicDivider()
+
+            // 2. 오버레이 등장 방향
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(stringResource(R.string.set_opacity), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = "${(config.overlayAlpha * 100).roundToInt()}%",
+                    text = stringResource(R.string.set_overlay_edge),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.SemiBold
+                )
+                OrganicSegmentedCapsule(
+                    options = OverlayEdge.entries,
+                    selected = config.overlayEdge,
+                    labelProvider = { edge -> stringResource(edge.labelRes()) },
+                    lockedPredicate = { edge -> !config.isProUnlocked && edge != OverlayEdge.TOP },
+                    onSelect = { edge ->
+                        if (!config.isProUnlocked && edge != OverlayEdge.TOP) {
+                            showProDialog = true
+                        } else {
+                            viewModel.setOverlayEdge(edge)
+                        }
+                    }
                 )
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                listOf(0.6f, 0.7f, 0.8f, 0.9f, 1.0f).forEach { preset ->
-                    FilterChip(
-                        selected = abs(config.overlayAlpha - preset) < 0.01f,
-                        onClick = { viewModel.setAlpha(preset) },
-                        label = { Text("${(preset * 100).roundToInt()}%") }
+
+            // 3. 세로 위치 (위/아래 방향 제외 — 인라인 스테퍼)
+            if (config.overlayEdge != OverlayEdge.TOP && config.overlayEdge != OverlayEdge.BOTTOM) {
+                OrganicDivider()
+                val posPercent = (config.overlayVerticalPosition * 100).roundToInt()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_vertical_pos, posPercent),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = "$posPercent%",
+                        canDecrement = config.overlayVerticalPosition > 0.21f,
+                        canIncrement = config.overlayVerticalPosition < 0.79f,
+                        onDecrement = {
+                            viewModel.setVerticalPosition((config.overlayVerticalPosition - 0.05f).coerceIn(0.2f, 0.8f))
+                        },
+                        onIncrement = {
+                            viewModel.setVerticalPosition((config.overlayVerticalPosition + 0.05f).coerceIn(0.2f, 0.8f))
+                        }
                     )
                 }
             }
-            Slider(
-                value = config.overlayAlpha,
-                onValueChange = viewModel::setAlpha,
-                valueRange = 0.4f..1.0f
-            )
-        }
 
-        // 깜박임 유도 주기
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            OrganicDivider()
+
+            // 4. 캐릭터 크기 (인라인 스테퍼 + 빠른 프리셋 필)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(stringResource(R.string.set_blink_interval), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(
-                    text = stringResource(R.string.unit_min, config.blinkIntervalMinutes),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                val maxScale = if (config.isProUnlocked) 5.0f else 2.0f
+                val scalePercent = (config.overlayScale * 100).roundToInt()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_char_size),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = "$scalePercent%",
+                        canDecrement = config.overlayScale > 0.71f,
+                        canIncrement = config.overlayScale < maxScale - 0.01f,
+                        onDecrement = {
+                            viewModel.setScale((config.overlayScale - 0.1f).coerceIn(0.7f, maxScale))
+                        },
+                        onIncrement = {
+                            viewModel.setScale((config.overlayScale + 0.1f).coerceIn(0.7f, maxScale))
+                        }
+                    )
+                }
+                val scalePresets = listOf(1.0f, 2.0f, 3.0f, 4.0f, 5.0f)
+                OrganicSegmentedCapsule(
+                    options = scalePresets,
+                    selected = scalePresets.firstOrNull { abs(config.overlayScale - it) < 0.01f },
+                    labelProvider = { preset -> "${(preset * 100).roundToInt()}%" },
+                    lockedPredicate = { preset -> !config.isProUnlocked && preset > 2.01f },
+                    onSelect = { preset ->
+                        if (!config.isProUnlocked && preset > 2.01f) {
+                            showProDialog = true
+                        } else {
+                            viewModel.setScale(preset)
+                        }
+                    }
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(2, 3, 5, 10).forEach { min ->
-                    FilterChip(
-                        selected = config.blinkIntervalMinutes == min,
-                        onClick = { viewModel.setBlinkInterval(min) },
-                        label = { Text(stringResource(R.string.unit_min, min)) }
+
+            OrganicDivider()
+
+            // 5. 투명도 (인라인 스테퍼 + 빠른 프리셋 필)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val alphaPercent = (config.overlayAlpha * 100).roundToInt()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_opacity),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = "$alphaPercent%",
+                        canDecrement = config.overlayAlpha > 0.41f,
+                        canIncrement = config.overlayAlpha < 0.99f,
+                        onDecrement = {
+                            viewModel.setAlpha((config.overlayAlpha - 0.1f).coerceIn(0.4f, 1.0f))
+                        },
+                        onIncrement = {
+                            viewModel.setAlpha((config.overlayAlpha + 0.1f).coerceIn(0.4f, 1.0f))
+                        }
                     )
                 }
+                val alphaPresets = listOf(0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+                OrganicSegmentedCapsule(
+                    options = alphaPresets,
+                    selected = alphaPresets.firstOrNull { abs(config.overlayAlpha - it) < 0.01f },
+                    labelProvider = { preset -> "${(preset * 100).roundToInt()}%" },
+                    onSelect = viewModel::setAlpha
+                )
             }
-            Slider(
-                value = config.blinkIntervalMinutes.toFloat(),
-                onValueChange = { viewModel.setBlinkInterval(it.roundToInt()) },
-                valueRange = 1f..20f
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+
+            OrganicDivider()
+
+            // 6. 깜박임 유도 주기 (인라인 스테퍼 + 빠른 프리셋 필)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(stringResource(R.string.unit_min, 1), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.unit_min, 10), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.unit_min, 20), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_blink_interval),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = stringResource(R.string.unit_min, config.blinkIntervalMinutes),
+                        canDecrement = config.blinkIntervalMinutes > 1,
+                        canIncrement = config.blinkIntervalMinutes < 20,
+                        onDecrement = {
+                            viewModel.setBlinkInterval((config.blinkIntervalMinutes - 1).coerceIn(1, 20))
+                        },
+                        onIncrement = {
+                            viewModel.setBlinkInterval((config.blinkIntervalMinutes + 1).coerceIn(1, 20))
+                        }
+                    )
+                }
+                val intervalPresets = listOf(2, 3, 5, 10)
+                OrganicSegmentedCapsule(
+                    options = intervalPresets,
+                    selected = intervalPresets.firstOrNull { it == config.blinkIntervalMinutes },
+                    labelProvider = { min -> stringResource(R.string.unit_min, min) },
+                    onSelect = viewModel::setBlinkInterval
+                )
             }
         }
 
-        // 상하좌우 가장자리 여백 (십자 박스 모델 컨트롤)
+        // 상하좌우 가장자리 여백 (십자 박스 모델 컨트롤 — 슬라이더 없는 스테퍼+프리셋 통일)
         OverlayMarginBoxModelCard(
             character = config.animalCharacter,
             initialEdge = config.overlayEdge,
@@ -402,15 +540,12 @@ fun SettingsScreen(
         )
 
         // 방해 금지 시간대
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
+        OrganicCard {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -418,7 +553,11 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(stringResource(R.string.set_dnd_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = stringResource(R.string.set_dnd_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         Text(
                             text = "${formatMinutes(config.dndStartMinutes)} ~ ${formatMinutes(config.dndEndMinutes)}",
                             style = MaterialTheme.typography.bodySmall,
@@ -431,113 +570,139 @@ fun SettingsScreen(
                     )
                 }
                 if (config.dndEnabled) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            "22:00~07:00" to (22 * 60 to 7 * 60),
-                            "23:00~07:00" to (23 * 60 to 7 * 60),
-                            "00:00~08:00" to (0 to 8 * 60)
-                        ).forEach { (label, pair) ->
-                            FilterChip(
-                                selected = config.dndStartMinutes == pair.first && config.dndEndMinutes == pair.second,
-                                onClick = { viewModel.setDndWindow(pair.first, pair.second) },
-                                label = { Text(label) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 화면 모드 & 언어 설정
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.DarkMode,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.set_theme_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppThemeMode.entries.forEach { mode ->
-                            FilterChip(
-                                selected = config.themeMode == mode,
-                                onClick = { viewModel.setThemeMode(mode) },
-                                label = { Text(stringResource(mode.labelRes())) }
-                            )
-                        }
-                    }
-                }
-
-                val currentLangLabel = if (config.appLanguage == AppLanguage.SYSTEM) {
-                    stringResource(R.string.lang_system)
-                } else {
-                    config.appLanguage.nativeLabel()
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { showLanguageDialog = true }
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Language,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.set_language_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = currentLangLabel,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = stringResource(R.string.set_language_dialog_title),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    val dndOptions = listOf(
+                        "22:00~07:00" to (22 * 60 to 7 * 60),
+                        "23:00~07:00" to (23 * 60 to 7 * 60),
+                        "00:00~08:00" to (0 to 8 * 60)
+                    )
+                    val currentPair = config.dndStartMinutes to config.dndEndMinutes
+                    OrganicSegmentedCapsule(
+                        options = dndOptions,
+                        selected = dndOptions.firstOrNull { it.second == currentPair } ?: dndOptions[1],
+                        labelProvider = { it.first },
+                        onSelect = { (_, pair) -> viewModel.setDndWindow(pair.first, pair.second) }
                     )
                 }
             }
         }
 
+        // 화면 모드 & 언어 설정
+        OrganicCard {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DarkMode,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.set_theme_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                OrganicSegmentedCapsule(
+                    options = AppThemeMode.entries,
+                    selected = config.themeMode,
+                    labelProvider = { mode -> stringResource(mode.labelRes()) },
+                    onSelect = viewModel::setThemeMode
+                )
+            }
+
+            OrganicDivider()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DarkMode,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.set_exercise_theme_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                OrganicSegmentedCapsule(
+                    options = AppThemeMode.entries,
+                    selected = config.exerciseThemeMode,
+                    labelProvider = { mode -> stringResource(mode.labelRes()) },
+                    onSelect = viewModel::setExerciseThemeMode
+                )
+                Text(
+                    text = stringResource(R.string.set_exercise_theme_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            OrganicDivider()
+
+            val currentLangLabel = if (config.appLanguage == AppLanguage.SYSTEM) {
+                stringResource(R.string.lang_system)
+            } else {
+                config.appLanguage.nativeLabel()
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showLanguageDialog = true }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Language,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.set_language_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = currentLangLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = stringResource(R.string.set_language_dialog_title),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
         // 배터리 최적화 예외 상태 배지
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
+        OrganicCard {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -551,7 +716,11 @@ fun SettingsScreen(
                     tint = if (isBatteryIgnored) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.set_battery_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = stringResource(R.string.set_battery_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Text(
                         text = stringResource(if (isBatteryIgnored) R.string.set_battery_ok else R.string.set_battery_restricted),
                         style = MaterialTheme.typography.bodySmall,
@@ -559,9 +728,12 @@ fun SettingsScreen(
                     )
                 }
                 if (!isBatteryIgnored) {
-                    OutlinedButton(onClick = {
-                        context.startActivity(PermissionUtils.batteryOptimizationIntent(context))
-                    }) {
+                    OutlinedButton(
+                        onClick = {
+                            context.startActivity(PermissionUtils.batteryOptimizationIntent(context))
+                        },
+                        shape = CircleShape
+                    ) {
                         Text(stringResource(R.string.set_battery_btn))
                     }
                 }
@@ -569,202 +741,204 @@ fun SettingsScreen(
         }
 
         // 구매 및 정보
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(
+        OrganicCard {
+            Text(
+                text = stringResource(R.string.set_purchase_info_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+            )
+
+            // EyeBreath Pro 상태 / 업그레이드
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .clickable(enabled = !config.isProUnlocked) { showProDialog = true }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.set_purchase_info_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                // EyeBreath Pro 상태 / 업그레이드
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(enabled = !config.isProUnlocked) { showProDialog = true }
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Column {
-                            Text(
-                                text = "EyeBreath Pro",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (config.isProUnlocked) R.string.set_pro_active_desc else R.string.set_pro_locked_desc
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    if (config.isProUnlocked) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
                         Text(
-                            text = "PRO",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
-                            contentDescription = "Pro",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                // a. 구매 복원 (Restore Purchases)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(enabled = !billingState.isProcessing) {
-                            viewModel.restorePurchases()
-                        }
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Restore,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
+                            text = "EyeBreath Pro",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = stringResource(
-                                if (billingState.isProcessing) R.string.set_restore_checking else R.string.set_restore_purchases
+                                if (config.isProUnlocked) R.string.set_pro_active_desc else R.string.set_pro_locked_desc
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                }
+                if (config.isProUnlocked) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "PRO",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                } else {
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
+                        contentDescription = "Pro",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
 
-                // b. 개인정보처리방침
-                val browserErrMsg = stringResource(R.string.set_browser_error)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(BillingManager.PRIVACY_POLICY_URL))
-                                )
-                            }.onFailure {
-                                Toast.makeText(context, browserErrMsg, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Policy,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.set_privacy_policy),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
+            OrganicDivider()
+
+            // 구매 복원
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = !billingState.isProcessing) {
+                        viewModel.restorePurchases()
                     }
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
+                        imageVector = Icons.Rounded.Restore,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
                     )
-                }
-
-                // c. 앱 버전
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.set_app_version),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
                     Text(
-                        text = "v$appVersionName",
+                        text = stringResource(
+                            if (billingState.isProcessing) R.string.set_restore_checking else R.string.set_restore_purchases
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        fontWeight = FontWeight.Medium
                     )
                 }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-                // Debug 빌드 전용 Pro 상태 테스트 토글
-                if (isDebuggable) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "[Debug] Pro 테스트 활성화",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.tertiary
-                        )
-                        Switch(
-                            checked = config.isProUnlocked,
-                            onCheckedChange = viewModel::setDebugProUnlocked
-                        )
+            OrganicDivider()
+
+            // 개인정보처리방침
+            val browserErrMsg = stringResource(R.string.set_browser_error)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(BillingManager.PRIVACY_POLICY_URL))
+                            )
+                        }.onFailure {
+                            Toast.makeText(context, browserErrMsg, Toast.LENGTH_SHORT).show()
+                        }
                     }
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Policy,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.set_privacy_policy),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            OrganicDivider()
+
+            // 앱 버전
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.set_app_version),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                Text(
+                    text = "v$appVersionName",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            // Debug 빌드 전용 Pro 상태 테스트 토글
+            if (isDebuggable) {
+                OrganicDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "[Debug] Pro 테스트 활성화",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                    Switch(
+                        checked = config.isProUnlocked,
+                        onCheckedChange = viewModel::setDebugProUnlocked
+                    )
                 }
             }
         }
@@ -807,7 +981,7 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable {
                                     viewModel.setAppLanguage(language)
                                     applyAppLocale(context, language)
@@ -880,11 +1054,12 @@ private fun OverlayMarginBoxModelCard(
         }
     )
     val onActiveValueChange: (Int) -> Unit = { newValue ->
+        val clamped = newValue.coerceIn(0, 64)
         when (selectedEdge) {
-            OverlayEdge.TOP -> onTopChange(newValue)
-            OverlayEdge.BOTTOM -> onBottomChange(newValue)
-            OverlayEdge.LEFT -> onLeftChange(newValue)
-            else -> onRightChange(newValue)
+            OverlayEdge.TOP -> onTopChange(clamped)
+            OverlayEdge.BOTTOM -> onBottomChange(clamped)
+            OverlayEdge.LEFT -> onLeftChange(clamped)
+            else -> onRightChange(clamped)
         }
     }
 
@@ -893,21 +1068,18 @@ private fun OverlayMarginBoxModelCard(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
+    OrganicCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = stringResource(R.string.set_margin_title),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = stringResource(R.string.set_margin_desc),
@@ -951,7 +1123,6 @@ private fun OverlayMarginBoxModelCard(
                             .background(if (selectedEdge == OverlayEdge.LEFT) primaryColor else outlineColor)
                     )
 
-                    // 중앙 미니 폰 프레임 (실제 기기 해상도·상태바·네비바·여백을 단일 축척으로 1:1 등비 축소)
                     val context = LocalContext.current
                     val metrics = context.resources.displayMetrics
                     val densityVal = metrics.density.coerceAtLeast(1f)
@@ -973,7 +1144,6 @@ private fun OverlayMarginBoxModelCard(
 
                     val screenInsetDp = 5f
                     val miniScreenW = 72f
-                    // 가로·세로 동일한 단일 등비 축척 (1:1 비율 유지)
                     val uniformScale = miniScreenW / realScreenW
                     val miniScreenH = (realTotalH * uniformScale).coerceIn(110f, 176f)
                     val frameW = miniScreenW + screenInsetDp * 2f
@@ -983,7 +1153,6 @@ private fun OverlayMarginBoxModelCard(
                     val miniNavBarDp = navBarDp * uniformScale
                     val miniUsableH = (miniScreenH - miniStatusBarDp - miniNavBarDp).coerceAtLeast(40f)
 
-                    // 실제 오버레이(BlinkOverlayManager)와 동일한 1:1 여백 크기 (64 -> 약 11.5dp)
                     val previewInsetDp = (activeValue * 0.18f).dp
                     val previewVerticalOffsetY = if (selectedEdge == OverlayEdge.LEFT || selectedEdge == OverlayEdge.RIGHT) {
                         ((verticalPosition - 0.5f) * miniUsableH * 0.7f).dp
@@ -1010,21 +1179,18 @@ private fun OverlayMarginBoxModelCard(
                             val usableW = screenRight - screenLeft
                             val activeInsetPx = previewInsetDp.toPx()
 
-                            // 폰 외곽 베젤
                             drawRoundRect(
                                 color = onSurfaceColor.copy(alpha = 0.85f),
                                 topLeft = Offset(bezelInset, bezelInset),
                                 size = Size(size.width - bezelInset * 2, size.height - bezelInset * 2),
                                 cornerRadius = CornerRadius(14.dp.toPx())
                             )
-                            // 폰 화면 내부
                             drawRoundRect(
                                 color = surfaceColor,
                                 topLeft = Offset(screenLeft, screenTop),
                                 size = Size(usableW, screenBottom - screenTop),
                                 cornerRadius = CornerRadius(10.dp.toPx())
                             )
-                            // 상단 상태바 영역 (펀치홀 포함)
                             drawRect(
                                 color = outlineColor.copy(alpha = 0.28f),
                                 topLeft = Offset(screenLeft, screenTop),
@@ -1035,7 +1201,6 @@ private fun OverlayMarginBoxModelCard(
                                 radius = (statusBarPx * 0.24f).coerceAtLeast(1.8.dp.toPx()),
                                 center = Offset(size.width / 2f, screenTop + statusBarPx * 0.5f)
                             )
-                            // 하단 네비게이션바 영역
                             drawRect(
                                 color = outlineColor.copy(alpha = 0.28f),
                                 topLeft = Offset(screenLeft, usableBottom),
@@ -1047,8 +1212,6 @@ private fun OverlayMarginBoxModelCard(
                                 size = Size(size.width * 0.28f, 1.8.dp.toPx()),
                                 cornerRadius = CornerRadius(2.dp.toPx())
                             )
-
-                            // 점선 오버레이 표시 가능 영역 가이드 (상태바 아래 ~ 네비게이션바 위)
                             drawRect(
                                 color = outlineColor.copy(alpha = 0.7f),
                                 topLeft = Offset(screenLeft, usableTop),
@@ -1059,7 +1222,6 @@ private fun OverlayMarginBoxModelCard(
                                 )
                             )
 
-                            // 선택된 방향의 실시간 여백 하이라이트 영역 + 경계선
                             val strokePx = 1.8.dp.toPx()
                             val highlightFill = primaryColor.copy(alpha = 0.28f)
                             when (selectedEdge) {
@@ -1072,13 +1234,7 @@ private fun OverlayMarginBoxModelCard(
                                         )
                                     }
                                     val y = usableTop + activeInsetPx
-                                    drawLine(
-                                        color = primaryColor,
-                                        start = Offset(screenLeft, y),
-                                        end = Offset(screenRight, y),
-                                        strokeWidth = strokePx,
-                                        cap = StrokeCap.Round
-                                    )
+                                    drawLine(primaryColor, Offset(screenLeft, y), Offset(screenRight, y), strokePx, StrokeCap.Round)
                                 }
                                 OverlayEdge.BOTTOM -> {
                                     val y = usableBottom - activeInsetPx
@@ -1089,13 +1245,7 @@ private fun OverlayMarginBoxModelCard(
                                             size = Size(usableW, activeInsetPx)
                                         )
                                     }
-                                    drawLine(
-                                        color = primaryColor,
-                                        start = Offset(screenLeft, y),
-                                        end = Offset(screenRight, y),
-                                        strokeWidth = strokePx,
-                                        cap = StrokeCap.Round
-                                    )
+                                    drawLine(primaryColor, Offset(screenLeft, y), Offset(screenRight, y), strokePx, StrokeCap.Round)
                                 }
                                 OverlayEdge.LEFT -> {
                                     val x = screenLeft + activeInsetPx
@@ -1106,13 +1256,7 @@ private fun OverlayMarginBoxModelCard(
                                             size = Size(activeInsetPx, usableBottom - usableTop)
                                         )
                                     }
-                                    drawLine(
-                                        color = primaryColor,
-                                        start = Offset(x, usableTop),
-                                        end = Offset(x, usableBottom),
-                                        strokeWidth = strokePx,
-                                        cap = StrokeCap.Round
-                                    )
+                                    drawLine(primaryColor, Offset(x, usableTop), Offset(x, usableBottom), strokePx, StrokeCap.Round)
                                 }
                                 else -> {
                                     val x = screenRight - activeInsetPx
@@ -1123,18 +1267,11 @@ private fun OverlayMarginBoxModelCard(
                                             size = Size(activeInsetPx, usableBottom - usableTop)
                                         )
                                     }
-                                    drawLine(
-                                        color = primaryColor,
-                                        start = Offset(x, usableTop),
-                                        end = Offset(x, usableBottom),
-                                        strokeWidth = strokePx,
-                                        cap = StrokeCap.Round
-                                    )
+                                    drawLine(primaryColor, Offset(x, usableTop), Offset(x, usableBottom), strokePx, StrokeCap.Round)
                                 }
                             }
                         }
 
-                        // 실제 오버레이 표시 영역(상태바 아래 ~ 네비게이션바 위) 기준 캐릭터 배치 (고정 크기)
                         val charAlignment = when (selectedEdge) {
                             OverlayEdge.TOP -> Alignment.TopCenter
                             OverlayEdge.BOTTOM -> Alignment.BottomCenter
@@ -1196,17 +1333,18 @@ private fun OverlayMarginBoxModelCard(
                 )
             }
 
-            // 공유 슬라이더 영역
+            // 슬라이더 대신 통일된 인라인 스테퍼(±5dp / ±1dp) + 세그먼트 캡슐 프리셋
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surface
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1230,46 +1368,44 @@ private fun OverlayMarginBoxModelCard(
                             )
                         }
                         Text(
-                            text = "${activeValue} dp",
+                            text = "${activeValue}dp",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = primaryColor
                         )
                     }
 
-                    Slider(
-                        value = activeValue.toFloat(),
-                        onValueChange = { onActiveValueChange(it.roundToInt()) },
-                        valueRange = 0f..64f
+                    OrganicInlineStepper(
+                        valueText = "${activeValue}dp",
+                        canDecrement = activeValue > 0,
+                        canIncrement = activeValue < 64,
+                        onDecrement = { onActiveValueChange(activeValue - 1) },
+                        onIncrement = { onActiveValueChange(activeValue + 1) },
+                        onCoarseDecrement = { onActiveValueChange(activeValue - 5) },
+                        onCoarseIncrement = { onActiveValueChange(activeValue + 5) }
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.set_margin_flush),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "32dp",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "64dp",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    val marginPresets = listOf(0, 5, 16, 32, 64)
+                    OrganicSegmentedCapsule(
+                        options = marginPresets,
+                        selected = marginPresets.firstOrNull { it == activeValue },
+                        labelProvider = { preset -> "${preset}dp" },
+                        onSelect = onActiveValueChange
+                    )
                 }
             }
 
-            // 기본값 복원 버튼
+            // 기본값 복원 버튼 (풀 필)
             FilledTonalButton(
                 onClick = onReset,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+                shape = CircleShape,
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
             ) {
                 Icon(
                     imageVector = Icons.Rounded.RestartAlt,
@@ -1277,7 +1413,7 @@ private fun OverlayMarginBoxModelCard(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.set_margin_reset))
+                Text(stringResource(R.string.set_margin_reset), fontWeight = FontWeight.SemiBold)
             }
 
             Text(
@@ -1297,16 +1433,18 @@ private fun MarginEdgePill(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
-            MaterialTheme.colorScheme.surface
+            MaterialTheme.colorScheme.surfaceContainerLow
         },
         border = BorderStroke(
             width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
     ) {
         Column(
@@ -1333,23 +1471,6 @@ private fun MarginEdgePill(
                 }
             )
         }
-    }
-}
-
-@Composable
-private fun SliderSettingItem(
-    label: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit
-) {
-    Column {
-        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = range
-        )
     }
 }
 

@@ -14,6 +14,7 @@ import com.noonsoom.app.core.model.AppLanguage
 import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.OverlayEdge
+import com.noonsoom.app.core.model.PursuitPattern
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -30,6 +31,7 @@ class UserPreferencesRepository @Inject constructor(
 ) {
     private object Keys {
         val IS_SERVICE_ENABLED = booleanPreferencesKey("is_service_enabled")
+        val IS_TWENTY_RULE_ENABLED = booleanPreferencesKey("is_twenty_rule_enabled")
         val BLINK_INTERVAL_MINUTES = intPreferencesKey("blink_interval_minutes")
         val BLINK_COUNT = intPreferencesKey("blink_count")
         val NUDGE_INTERVAL_MINUTES = intPreferencesKey("nudge_interval_minutes")
@@ -50,8 +52,10 @@ class UserPreferencesRepository @Inject constructor(
         val FOCUS_SHIFT_SETS = intPreferencesKey("focus_shift_sets")
         val PURSUIT_DURATION_SECONDS = intPreferencesKey("pursuit_duration_seconds")
         val BREATHE_DURATION_SECONDS = intPreferencesKey("breathe_duration_seconds")
+        val COMBO_PURSUIT_PATTERNS = stringPreferencesKey("combo_pursuit_patterns")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val EXERCISE_THEME_MODE = stringPreferencesKey("exercise_theme_mode")
         val IS_PRO_UNLOCKED = booleanPreferencesKey("is_pro_unlocked")
     }
 
@@ -62,15 +66,20 @@ class UserPreferencesRepository @Inject constructor(
         val isPro = prefs[Keys.IS_PRO_UNLOCKED] ?: false
         val savedCharacter = AnimalCharacter.fromName(prefs[Keys.ANIMAL_CHARACTER])
         val effectiveCharacter = if (!isPro && savedCharacter.isProOnly) AnimalCharacter.CAT else savedCharacter
+        val effectiveBlinkCount = if (!isPro) 2 else (prefs[Keys.BLINK_COUNT] ?: 2).coerceIn(2, 5)
+        val effectiveEdge = if (!isPro) OverlayEdge.TOP else OverlayEdge.fromName(prefs[Keys.OVERLAY_EDGE])
+        val maxScale = if (isPro) 5.0f else 2.0f
+        val effectiveScale = (prefs[Keys.OVERLAY_SCALE] ?: defaultOverlayScale).coerceIn(0.7f, maxScale)
 
         BlinkConfig(
             isServiceEnabled = prefs[Keys.IS_SERVICE_ENABLED] ?: true,
+            isTwentyRuleEnabled = prefs[Keys.IS_TWENTY_RULE_ENABLED] ?: true,
             blinkIntervalMinutes = (prefs[Keys.BLINK_INTERVAL_MINUTES] ?: 5).coerceIn(1, 20),
-            blinkCount = (prefs[Keys.BLINK_COUNT] ?: 2).coerceIn(2, 5),
+            blinkCount = effectiveBlinkCount,
             nudgeIntervalMinutes = prefs[Keys.NUDGE_INTERVAL_MINUTES] ?: 20,
-            overlayEdge = OverlayEdge.fromName(prefs[Keys.OVERLAY_EDGE]),
+            overlayEdge = effectiveEdge,
             overlayVerticalPosition = (prefs[Keys.OVERLAY_VERTICAL_POSITION] ?: 0.45f).coerceIn(0.2f, 0.8f),
-            overlayScale = (prefs[Keys.OVERLAY_SCALE] ?: defaultOverlayScale).coerceIn(0.7f, 5.0f),
+            overlayScale = effectiveScale,
             overlayAlpha = (prefs[Keys.OVERLAY_ALPHA] ?: 1.0f).coerceIn(0.4f, 1.0f),
             overlayPaddingTopDp = (prefs[Keys.OVERLAY_PADDING_TOP_DP] ?: 0).coerceIn(0, 64),
             overlayPaddingBottomDp = (prefs[Keys.OVERLAY_PADDING_BOTTOM_DP] ?: 0).coerceIn(0, 64),
@@ -85,14 +94,20 @@ class UserPreferencesRepository @Inject constructor(
             focusShiftSets = (prefs[Keys.FOCUS_SHIFT_SETS] ?: 8).coerceIn(7, 10),
             pursuitDurationSeconds = (prefs[Keys.PURSUIT_DURATION_SECONDS] ?: 40).coerceIn(35, 55),
             breatheDurationSeconds = (prefs[Keys.BREATHE_DURATION_SECONDS] ?: 60).coerceIn(50, 80),
+            comboPursuitPatterns = PursuitPattern.parseComboSet(prefs[Keys.COMBO_PURSUIT_PATTERNS]),
             appLanguage = AppLanguage.fromName(prefs[Keys.APP_LANGUAGE]),
             themeMode = AppThemeMode.fromName(prefs[Keys.THEME_MODE]),
+            exerciseThemeMode = prefs[Keys.EXERCISE_THEME_MODE]?.let { AppThemeMode.fromName(it) } ?: AppThemeMode.DARK,
             isProUnlocked = isPro
         )
     }
 
     suspend fun setServiceEnabled(enabled: Boolean) {
         context.noonsoomDataStore.edit { it[Keys.IS_SERVICE_ENABLED] = enabled }
+    }
+
+    suspend fun setTwentyRuleEnabled(enabled: Boolean) {
+        context.noonsoomDataStore.edit { it[Keys.IS_TWENTY_RULE_ENABLED] = enabled }
     }
 
     suspend fun setBlinkIntervalMinutes(minutes: Int) {
@@ -183,11 +198,29 @@ class UserPreferencesRepository @Inject constructor(
         context.noonsoomDataStore.edit { it[Keys.BREATHE_DURATION_SECONDS] = seconds.coerceIn(50, 80) }
     }
 
+    suspend fun toggleComboPursuitPattern(pattern: PursuitPattern) {
+        if (pattern !in PursuitPattern.basePatterns) return
+        context.noonsoomDataStore.edit { prefs ->
+            val current = PursuitPattern.parseComboSet(prefs[Keys.COMBO_PURSUIT_PATTERNS]).toMutableSet()
+            if (pattern in current) {
+                if (current.size > 1) {
+                    current.remove(pattern)
+                }
+            } else {
+                current.add(pattern)
+            }
+            prefs[Keys.COMBO_PURSUIT_PATTERNS] = PursuitPattern.basePatterns
+                .filter { it in current }
+                .joinToString(",") { it.name }
+        }
+    }
+
     suspend fun resetExerciseSettings() {
         context.noonsoomDataStore.edit {
             it[Keys.FOCUS_SHIFT_SETS] = 8
             it[Keys.PURSUIT_DURATION_SECONDS] = 40
             it[Keys.BREATHE_DURATION_SECONDS] = 60
+            it[Keys.COMBO_PURSUIT_PATTERNS] = PursuitPattern.basePatterns.joinToString(",") { p -> p.name }
         }
     }
 
@@ -197,6 +230,10 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setThemeMode(mode: AppThemeMode) {
         context.noonsoomDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setExerciseThemeMode(mode: AppThemeMode) {
+        context.noonsoomDataStore.edit { it[Keys.EXERCISE_THEME_MODE] = mode.name }
     }
 
     suspend fun setProUnlocked(unlocked: Boolean) {

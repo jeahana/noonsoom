@@ -9,6 +9,7 @@ import com.noonsoom.app.core.feedback.SoundWavePlayer
 import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.core.model.PursuitPattern
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +51,10 @@ class ExerciseSessionViewModel @Inject constructor(
 
     fun setBreatheDurationSeconds(seconds: Int) = viewModelScope.launch {
         preferencesRepository.setBreatheDurationSeconds(seconds)
+    }
+
+    fun toggleComboPursuitPattern(pattern: PursuitPattern) = viewModelScope.launch {
+        preferencesRepository.toggleComboPursuitPattern(pattern)
     }
 
     fun resetExerciseSettings() = viewModelScope.launch {

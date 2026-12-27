@@ -1,23 +1,22 @@
 package com.noonsoom.app.ui.exercise.pursuit
 
-import android.app.Activity
-import android.content.pm.ActivityInfo
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,9 +36,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,35 +45,31 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noonsoom.app.R
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.core.model.PursuitPattern
+import com.noonsoom.app.ui.common.OrganicPillChip
 import com.noonsoom.app.ui.common.descRes
-import com.noonsoom.app.ui.common.findActivity
 import com.noonsoom.app.ui.common.nameRes
 import com.noonsoom.app.ui.exercise.ExerciseSessionViewModel
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+private data class TrailPoint(val nx: Float, val ny: Float, val scale: Float)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PursuitSaccadeScreen(
     onBack: () -> Unit,
     viewModel: ExerciseSessionViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
-    val activity = context.findActivity()
-
-    // 가로 모드 전환 및 종료 시 원복
-    DisposableEffect(activity) {
-        val original = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        onDispose {
-            activity?.requestedOrientation = original
-        }
-    }
-
     val config by viewModel.config.collectAsStateWithLifecycle()
     val durationSec = config.pursuitDurationSeconds
-    var selectedPattern by remember { mutableStateOf(PursuitPattern.LEMNISCATE) }
+    val comboOrder = remember(config.comboPursuitPatterns) {
+        PursuitPattern.basePatterns.filter { it in config.comboPursuitPatterns }
+            .ifEmpty { PursuitPattern.basePatterns }
+    }
+
+    var selectedPattern by remember { mutableStateOf(PursuitPattern.COMBO) }
+    var activeSubPattern by remember { mutableStateOf(comboOrder.first()) }
     var isRunning by remember { mutableStateOf(false) }
     var isDone by remember { mutableStateOf(false) }
 
@@ -84,26 +77,32 @@ fun PursuitSaccadeScreen(
     var normX by remember { mutableFloatStateOf(0f) } // -1f .. 1f
     var normY by remember { mutableFloatStateOf(0f) } // -1f .. 1f
     var targetScale by remember { mutableFloatStateOf(1f) }
-
-    // 순간 숫자 포착 상태
-    var flashNumber by remember { mutableStateOf<Int?>(null) }
-    var flashStartMs by remember { mutableLongStateOf(0L) }
-    var nextFlashAtSec by remember { mutableFloatStateOf(3.5f) }
-    var totalFlashes by remember { mutableIntStateOf(0) }
-    var caughtFlashes by remember { mutableIntStateOf(0) }
-    var reactionSumMs by remember { mutableLongStateOf(0L) }
     var lastJumpBucket by remember { mutableIntStateOf(-1) }
+    val trail = remember { mutableStateListOf<TrailPoint>() }
 
-    LaunchedEffect(isRunning, selectedPattern) {
+    // 운동 진행 중 화면 자동 꺼짐 방지
+    val view = LocalView.current
+    DisposableEffect(view, isRunning) {
+        view.keepScreenOn = isRunning
+        onDispose { view.keepScreenOn = false }
+    }
+
+    LaunchedEffect(isRunning, selectedPattern, comboOrder) {
         if (!isRunning) return@LaunchedEffect
         isDone = false
         elapsedSec = 0f
-        totalFlashes = 0
-        caughtFlashes = 0
-        reactionSumMs = 0L
-        flashNumber = null
-        nextFlashAtSec = 3.0f
         lastJumpBucket = -1
+        trail.clear()
+
+        val sequence = if (selectedPattern == PursuitPattern.COMBO) {
+            comboOrder
+        } else {
+            listOf(selectedPattern)
+        }
+        val segmentSec = durationSec.toFloat() / sequence.size.coerceAtLeast(1)
+        var lastSegmentIdx = 0
+        var frameCounter = 0
+        activeSubPattern = sequence.first()
 
         val startNanos = withFrameNanos { it }
         while (isRunning) {
@@ -114,59 +113,69 @@ fun PursuitSaccadeScreen(
             if (t >= durationSec) {
                 isRunning = false
                 isDone = true
-                val avgMs = if (caughtFlashes > 0) (reactionSumMs.toFloat() / caughtFlashes) else 0f
-                val catchRate = if (totalFlashes > 0) (caughtFlashes * 100 / totalFlashes) else 100
                 viewModel.haptic.pulseComplete()
                 viewModel.sound.playCompleteCue()
                 viewModel.saveSession(
                     type = ExerciseType.PURSUIT_SACCADE,
                     durationSeconds = durationSec,
-                    primaryMetric = avgMs,
-                    detailJson = """{"pattern":"${selectedPattern.name}","catchRate":$catchRate,"caught":$caughtFlashes,"total":$totalFlashes}"""
+                    primaryMetric = 100f,
+                    detailJson = """{"pattern":"${selectedPattern.name}"}"""
                 )
                 break
             }
 
+            val segIdx = (t / segmentSec).toInt().coerceIn(0, sequence.lastIndex)
+            if (segIdx != lastSegmentIdx) {
+                lastSegmentIdx = segIdx
+                activeSubPattern = sequence[segIdx]
+                trail.clear()
+                lastJumpBucket = -1
+                viewModel.haptic.pulseSingle()
+            }
+            val currentPattern = sequence[segIdx]
+            val localT = t - segIdx * segmentSec
+
             // 4종 궤적 수식
-            when (selectedPattern) {
+            when (currentPattern) {
                 PursuitPattern.LEMNISCATE -> {
-                    val omega = t * 1.4f
+                    val omega = localT * 1.4f
                     normX = sin(omega)
                     normY = sin(omega) * cos(omega) * 1.6f
                     targetScale = 1f
                 }
                 PursuitPattern.LISSAJOUS -> {
-                    val omega = t * 0.95f
+                    val omega = localT * 0.95f
                     normX = sin(3f * omega)
                     normY = sin(2f * omega)
                     targetScale = 1f
                 }
                 PursuitPattern.SPIRAL -> {
-                    val r = 0.2f + 0.8f * (0.5f + 0.5f * sin(t * 0.8f))
-                    val theta = t * 2.8f
+                    val r = 0.2f + 0.8f * (0.5f + 0.5f * sin(localT * 0.8f))
+                    val theta = localT * 2.8f
                     normX = r * cos(theta)
                     normY = r * sin(theta)
                     targetScale = 0.7f + 0.6f * r
                 }
                 PursuitPattern.SACCADE -> {
-                    val bucket = (t / 1.1f).toInt()
+                    val bucket = (localT / 1.1f).toInt()
                     if (bucket != lastJumpBucket) {
                         lastJumpBucket = bucket
+                        trail.clear()
                         normX = Random.nextFloat() * 1.8f - 0.9f
                         normY = Random.nextFloat() * 1.6f - 0.8f
                     }
                     targetScale = 1f
                 }
+                PursuitPattern.COMBO -> Unit
             }
 
-            // 불규칙 순간 숫자 표시 (1~9, 1.1초 유지)
-            if (flashNumber == null && t >= nextFlashAtSec && t < durationSec - 2f) {
-                flashNumber = Random.nextInt(1, 10)
-                flashStartMs = System.currentTimeMillis()
-                totalFlashes++
-                nextFlashAtSec = t + 3.2f + Random.nextFloat() * 3.0f
-            } else if (flashNumber != null && System.currentTimeMillis() - flashStartMs > 1100L) {
-                flashNumber = null
+            // 부드러운 타깃 잔상(트레일) 기록 (2프레임 간격, 고속 도약 제외)
+            frameCounter++
+            if (currentPattern != PursuitPattern.SACCADE && frameCounter % 2 == 0) {
+                trail.add(TrailPoint(normX, normY, targetScale))
+                if (trail.size > 14) {
+                    trail.removeAt(0)
+                }
             }
         }
     }
@@ -188,7 +197,7 @@ fun PursuitSaccadeScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                     Text(
-                        text = stringResource(R.string.pursuit_landscape_title),
+                        text = stringResource(R.string.ex_pursuit_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -198,33 +207,40 @@ fun PursuitSaccadeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     PursuitPattern.entries.forEach { pattern ->
-                        FilterChip(
+                        OrganicPillChip(
+                            label = stringResource(pattern.nameRes()),
                             selected = selectedPattern == pattern,
-                            onClick = { selectedPattern = pattern },
-                            label = { Text(stringResource(pattern.nameRes())) }
+                            onClick = { selectedPattern = pattern }
                         )
                     }
                 }
+                val comboSubtitle = if (selectedPattern == PursuitPattern.COMBO) {
+                    comboOrder.map { stringResource(it.nameRes()) }.joinToString(" → ")
+                } else {
+                    stringResource(selectedPattern.descRes())
+                }
                 Text(
-                    text = stringResource(selectedPattern.descRes()),
+                    text = comboSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Button(
                     onClick = { isRunning = true },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = CircleShape
                 ) {
-                    Text(stringResource(R.string.pursuit_start_btn, durationSec))
+                    Text(stringResource(R.string.pursuit_start_btn, durationSec), fontWeight = FontWeight.Bold)
                 }
             }
         } else if (isDone) {
-            val avgMs = if (caughtFlashes > 0) (reactionSumMs / caughtFlashes) else 0L
-            val catchRate = if (totalFlashes > 0) (caughtFlashes * 100 / totalFlashes) else 100
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -237,67 +253,64 @@ fun PursuitSaccadeScreen(
                     Column(
                         modifier = Modifier.padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(stringResource(R.string.pursuit_done_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(R.string.pursuit_done_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text(stringResource(R.string.pursuit_done_pattern, stringResource(selectedPattern.nameRes())))
-                        Text(stringResource(R.string.pursuit_done_catch, catchRate, caughtFlashes, totalFlashes))
-                        Text(stringResource(R.string.pursuit_done_reaction, avgMs))
+                        Text(stringResource(R.string.unit_sec, durationSec))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = { isRunning = true }) { Text(stringResource(R.string.common_retry)) }
-                            Button(onClick = onBack) { Text(stringResource(R.string.common_exit)) }
+                            Button(onClick = { isRunning = true }, shape = CircleShape) {
+                                Text(stringResource(R.string.common_retry))
+                            }
+                            Button(onClick = onBack, shape = CircleShape) {
+                                Text(stringResource(R.string.common_exit))
+                            }
                         }
                     }
                 }
             }
         } else {
-            // 운동 실행 Canvas
+            // 운동 실행 Canvas (은은한 트레일 잔상 포함)
             val targetColor = MaterialTheme.colorScheme.primary
             val ringColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        if (flashNumber != null) {
-                            val reaction = (System.currentTimeMillis() - flashStartMs).coerceIn(50L, 2000L)
-                            reactionSumMs += reaction
-                            caughtFlashes++
-                            flashNumber = null
-                            viewModel.haptic.pulseSingle()
-                        }
-                    }
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val padX = size.width * 0.10f
                     val padY = size.height * 0.16f
-                    val cx = size.width / 2f + normX * (size.width / 2f - padX)
-                    val cy = size.height / 2f + normY * (size.height / 2f - padY)
+                    val halfW = size.width / 2f - padX
+                    val halfH = size.height / 2f - padY
+
+                    // 은은한 잔상 트레일 렌더링
+                    val trailCount = trail.size
+                    trail.forEachIndexed { idx, pt ->
+                        val ratio = (idx + 1).toFloat() / (trailCount + 1)
+                        val tx = size.width / 2f + pt.nx * halfW
+                        val ty = size.height / 2f + pt.ny * halfH
+                        drawCircle(
+                            color = targetColor.copy(alpha = 0.26f * ratio * ratio),
+                            radius = 30f * pt.scale * (0.35f + 0.55f * ratio),
+                            center = Offset(tx, ty)
+                        )
+                    }
+
+                    val cx = size.width / 2f + normX * halfW
+                    val cy = size.height / 2f + normY * halfH
                     val radius = 34f * targetScale
 
                     drawCircle(ringColor, radius = radius * 1.55f, center = Offset(cx, cy))
                     drawCircle(targetColor, radius = radius, center = Offset(cx, cy))
-
-                    flashNumber?.let { num ->
-                        val paint = android.graphics.Paint().apply {
-                            color = android.graphics.Color.BLACK
-                            textSize = radius * 1.2f
-                            textAlign = android.graphics.Paint.Align.CENTER
-                            isFakeBoldText = true
-                            isAntiAlias = true
-                        }
-                        drawContext.canvas.nativeCanvas.drawText(
-                            num.toString(),
-                            cx,
-                            cy - (paint.descent() + paint.ascent()) / 2f,
-                            paint
-                        )
-                    }
                 }
 
                 // 상단 진행 정보 및 나가기 버튼
+                val headerLabel = if (selectedPattern == PursuitPattern.COMBO) {
+                    "${stringResource(R.string.pattern_combo)} · ${stringResource(activeSubPattern.nameRes())}"
+                } else {
+                    stringResource(selectedPattern.nameRes())
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -312,10 +325,10 @@ fun PursuitSaccadeScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_exit))
                     }
                     Text(
-                        text = "${stringResource(selectedPattern.nameRes())} · ${stringResource(R.string.unit_sec, (durationSec - elapsedSec).toInt().coerceAtLeast(0))}",
+                        text = "$headerLabel · ${stringResource(R.string.unit_sec, (durationSec - elapsedSec).toInt().coerceAtLeast(0))}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.78f)
                     )
                 }
             }
