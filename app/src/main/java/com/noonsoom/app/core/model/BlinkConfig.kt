@@ -29,6 +29,7 @@ data class BlinkConfig(
     val comboPursuitPatterns: Set<PursuitPattern> = PursuitPattern.basePatterns.toSet(),
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val themeColor: AppThemeColor = AppThemeColor.SAGE,
     val exerciseThemeMode: AppThemeMode = AppThemeMode.DARK,
     val isProUnlocked: Boolean = false
 ) {

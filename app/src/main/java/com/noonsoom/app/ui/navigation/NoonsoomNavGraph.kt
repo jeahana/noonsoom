@@ -53,6 +53,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.noonsoom.app.R
+import com.noonsoom.app.core.model.AppThemeColor
 import com.noonsoom.app.core.model.ExerciseType
 import com.noonsoom.app.ui.common.findActivity
 import com.noonsoom.app.ui.exercise.ExerciseHubScreen
@@ -98,6 +99,7 @@ fun NoonsoomNavGraph(
     startDestination: String,
     isAppDarkTheme: Boolean = false,
     isExerciseDarkTheme: Boolean = true,
+    themeColor: AppThemeColor = AppThemeColor.SAGE,
     onOnboardingCompleted: () -> Unit
 ) {
     val navController = rememberNavController()
@@ -204,33 +206,33 @@ fun NoonsoomNavGraph(
                 }
             }
             composable(Routes.EXERCISE_FOCUS) {
-                NoonsoomTheme(darkTheme = isExerciseDarkTheme) {
+                NoonsoomTheme(darkTheme = isExerciseDarkTheme, themeColor = themeColor) {
                     ConstrainedContentContainer {
                         FocusShiftScreen(onBack = { navController.popBackStack() })
                     }
                 }
             }
             composable(Routes.EXERCISE_PURSUIT) {
-                NoonsoomTheme(darkTheme = isExerciseDarkTheme) {
+                NoonsoomTheme(darkTheme = isExerciseDarkTheme, themeColor = themeColor) {
                     PursuitSaccadeScreen(onBack = { navController.popBackStack() })
                 }
             }
             composable(Routes.EXERCISE_BREATHE) {
-                NoonsoomTheme(darkTheme = isExerciseDarkTheme) {
+                NoonsoomTheme(darkTheme = isExerciseDarkTheme, themeColor = themeColor) {
                     ConstrainedContentContainer {
                         BlinkBreatheScreen(onBack = { navController.popBackStack() })
                     }
                 }
             }
             composable(Routes.EXERCISE_PALMING) {
-                NoonsoomTheme(darkTheme = isExerciseDarkTheme) {
+                NoonsoomTheme(darkTheme = isExerciseDarkTheme, themeColor = themeColor) {
                     ConstrainedContentContainer {
                         PalmingScreen(onBack = { navController.popBackStack() })
                     }
                 }
             }
             composable(Routes.EXERCISE_CONVERGENCE) {
-                NoonsoomTheme(darkTheme = isExerciseDarkTheme) {
+                NoonsoomTheme(darkTheme = isExerciseDarkTheme, themeColor = themeColor) {
                     ConstrainedContentContainer {
                         ConvergenceScreen(onBack = { navController.popBackStack() })
                     }

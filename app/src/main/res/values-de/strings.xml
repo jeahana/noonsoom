@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">Diese Augenübungen dienen der täglichen Entspannung und ersetzen keine ärztliche Diagnose oder Behandlung. Bei anhaltenden Beschwerden wende dich an einen Augenarzt.</string>
     <string name="stats_daily_activity_title">Tägliches Aktivitätsprotokoll (%1$d)</string>
     <string name="stats_daily_activity_empty">Keine Aktivitäten in diesem Zeitraum.</string>
+    <string name="set_theme_color_title">Farbschema</string>
+    <string name="theme_color_sage">Salbei</string>
+    <string name="theme_color_ocean">Ozean</string>
+    <string name="theme_color_amber">Bernstein</string>
+    <string name="theme_color_lavender">Lavendel</string>
+    <string name="theme_color_stone">Stein</string>
 </resources>

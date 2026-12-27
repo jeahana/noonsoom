@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
@@ -337,8 +338,12 @@ private fun DailyExerciseBarChartCard(
     dailyGoal: Int
 ) {
     val isDark = MaterialTheme.colorScheme.background.red < 0.2f
-    val barMetColor = if (isDark) Color(0xFF1D5E4C) else Color(0xFF88D5BC)
-    val barBelowColor = barMetColor.copy(alpha = if (isDark) 0.52f else 0.48f)
+    val barMetColor = if (isDark) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        lerp(MaterialTheme.colorScheme.primary, Color.White, 0.48f)
+    }
+    val barBelowColor = barMetColor.copy(alpha = if (isDark) 0.55f else 0.52f)
     val goalLineColor = MaterialTheme.colorScheme.outline
     val goalLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)

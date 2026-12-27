@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">本眼部训练仅用于日常眼部放松与缓解疲劳，不能替代医学诊断或治疗。如有异常症状请咨询眼科医生。</string>
     <string name="stats_daily_activity_title">每日活动记录 (%1$d)</string>
     <string name="stats_daily_activity_empty">所选时间段内暂无活动记录。</string>
+    <string name="set_theme_color_title">主题配色</string>
+    <string name="theme_color_sage">鼠尾草</string>
+    <string name="theme_color_ocean">海洋蓝</string>
+    <string name="theme_color_amber">暖琥珀</string>
+    <string name="theme_color_lavender">薰衣草</string>
+    <string name="theme_color_stone">静谧灰</string>
 </resources>

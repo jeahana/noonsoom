@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">Estes exercícios são para descanso e alívio diário da fadiga ocular e não substituem diagnóstico ou tratamento médico. Consulte um especialista se houver sintomas.</string>
     <string name="stats_daily_activity_title">Registro diário de atividades (%1$d)</string>
     <string name="stats_daily_activity_empty">Nenhuma atividade registrada neste período.</string>
+    <string name="set_theme_color_title">Cor do tema</string>
+    <string name="theme_color_sage">Sálvia</string>
+    <string name="theme_color_ocean">Oceano</string>
+    <string name="theme_color_amber">Âmbar</string>
+    <string name="theme_color_lavender">Lavanda</string>
+    <string name="theme_color_stone">Pedra</string>
 </resources>

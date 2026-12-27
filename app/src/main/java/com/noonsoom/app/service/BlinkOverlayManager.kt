@@ -217,7 +217,7 @@ class BlinkOverlayManager @Inject constructor(
                 setViewTreeLifecycleOwner(lifecycleOwner)
                 setViewTreeSavedStateRegistryOwner(lifecycleOwner)
                 setContent {
-                    NoonsoomTheme(darkTheme = useDark) {
+                    NoonsoomTheme(darkTheme = useDark, themeColor = config.themeColor) {
                         TwentyRestOverlayCard(
                             alpha = config.twentyRestAlpha,
                             onStartCue = {

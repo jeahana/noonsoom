@@ -92,7 +92,10 @@ class MainActivity : ComponentActivity() {
                 LocalConfiguration provides localizedContext.resources.configuration,
                 LocalLayoutDirection provides layoutDirection
             ) {
-                NoonsoomTheme(darkTheme = darkTheme) {
+                NoonsoomTheme(
+                    darkTheme = darkTheme,
+                    themeColor = config.themeColor
+                ) {
                     var startDestination by remember { mutableStateOf<String?>(null) }
 
                     LaunchedEffect(Unit) {
@@ -113,6 +116,7 @@ class MainActivity : ComponentActivity() {
                             startDestination = start,
                             isAppDarkTheme = darkTheme,
                             isExerciseDarkTheme = exerciseDarkTheme,
+                            themeColor = config.themeColor,
                             onOnboardingCompleted = {
                                 lifecycleScope.launch {
                                     preferencesRepository.setOnboardingCompleted(true)

@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">본 눈운동은 일상적인 눈 휴식·피로 완화용이며 의학적 진단·치료를 대체하지 않습니다. 이상 증상 시 전문의와 상담하세요.</string>
     <string name="stats_daily_activity_title">일별 활동 기록 (%1$d)</string>
     <string name="stats_daily_activity_empty">선택한 기간에 기록된 활동이 없습니다.</string>
+    <string name="set_theme_color_title">테마 색상</string>
+    <string name="theme_color_sage">세이지</string>
+    <string name="theme_color_ocean">오션</string>
+    <string name="theme_color_amber">앰버</string>
+    <string name="theme_color_lavender">라벤더</string>
+    <string name="theme_color_stone">스톤</string>
 </resources>

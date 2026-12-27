@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">Ces exercices visent le repos oculaire quotidien et ne remplacent pas un diagnostic ou un traitement médical. Consultez un spécialiste en cas de symptômes.</string>
     <string name="stats_daily_activity_title">Journal d\'activité quotidien (%1$d)</string>
     <string name="stats_daily_activity_empty">Aucune activité enregistrée sur cette période.</string>
+    <string name="set_theme_color_title">Couleur du thème</string>
+    <string name="theme_color_sage">Sauge</string>
+    <string name="theme_color_ocean">Océan</string>
+    <string name="theme_color_amber">Ambre</string>
+    <string name="theme_color_lavender">Lavande</string>
+    <string name="theme_color_stone">Pierre</string>
 </resources>

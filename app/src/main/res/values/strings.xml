@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">These eye exercises are for everyday eye rest and fatigue relief, not a substitute for medical diagnosis or treatment. Consult an eye specialist if symptoms persist.</string>
     <string name="stats_daily_activity_title">Daily Activity Log (%1$d)</string>
     <string name="stats_daily_activity_empty">No recorded activity in this period.</string>
+    <string name="set_theme_color_title">Theme Color</string>
+    <string name="theme_color_sage">Sage</string>
+    <string name="theme_color_ocean">Ocean</string>
+    <string name="theme_color_amber">Amber</string>
+    <string name="theme_color_lavender">Lavender</string>
+    <string name="theme_color_stone">Stone</string>
 </resources>

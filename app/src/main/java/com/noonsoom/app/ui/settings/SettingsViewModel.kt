@@ -8,6 +8,7 @@ import com.noonsoom.app.core.billing.BillingUiState
 import com.noonsoom.app.core.datastore.UserPreferencesRepository
 import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.core.model.AppLanguage
+import com.noonsoom.app.core.model.AppThemeColor
 import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.OverlayEdge
@@ -112,6 +113,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setThemeMode(mode: AppThemeMode) = viewModelScope.launch {
         preferencesRepository.setThemeMode(mode)
+    }
+
+    fun setThemeColor(color: AppThemeColor) = viewModelScope.launch {
+        preferencesRepository.setThemeColor(color)
     }
 
     fun setExerciseThemeMode(mode: AppThemeMode) = viewModelScope.launch {

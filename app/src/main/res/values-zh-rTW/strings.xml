@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">本眼部訓練僅供日常眼部放鬆與緩解疲勞，無法替代醫學診斷或治療。如有異常症狀請諮詢眼科醫師。</string>
     <string name="stats_daily_activity_title">每日活動記錄 (%1$d)</string>
     <string name="stats_daily_activity_empty">所選期間內尚無活動記錄。</string>
+    <string name="set_theme_color_title">主題配色</string>
+    <string name="theme_color_sage">鼠尾草</string>
+    <string name="theme_color_ocean">海洋藍</string>
+    <string name="theme_color_amber">暖琥珀</string>
+    <string name="theme_color_lavender">薰衣草</string>
+    <string name="theme_color_stone">靜謐灰</string>
 </resources>

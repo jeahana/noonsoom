@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">تهدف تمارين العين هذه إلى الراحة اليومية وتخفيف الإجهاد ولا تغني عن التشخيص أو العلاج الطبي. استشر طبيب عيون عند ظهور أي أعراض.</string>
     <string name="stats_daily_activity_title">سجل النشاط اليومي (%1$d)</string>
     <string name="stats_daily_activity_empty">لا يوجد نشاط مسجل في هذه الفترة.</string>
+    <string name="set_theme_color_title">لون المظهر</string>
+    <string name="theme_color_sage">المريمية</string>
+    <string name="theme_color_ocean">المحيط</string>
+    <string name="theme_color_amber">العنبر</string>
+    <string name="theme_color_lavender">الخزامى</string>
+    <string name="theme_color_stone">الحجر</string>
 </resources>

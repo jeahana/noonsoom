@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">Estos ejercicios son para el descanso y alivio diario de la fatiga visual y no sustituyen el diagnóstico ni el tratamiento médico. Consulta a un especialista ante cualquier síntoma.</string>
     <string name="stats_daily_activity_title">Registro diario de actividad (%1$d)</string>
     <string name="stats_daily_activity_empty">No hay actividad registrada en este período.</string>
+    <string name="set_theme_color_title">Color del tema</string>
+    <string name="theme_color_sage">Salvia</string>
+    <string name="theme_color_ocean">Océano</string>
+    <string name="theme_color_amber">Ámbar</string>
+    <string name="theme_color_lavender">Lavanda</string>
+    <string name="theme_color_stone">Piedra</string>
 </resources>

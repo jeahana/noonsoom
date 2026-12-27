@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Restore
@@ -81,6 +82,7 @@ import com.noonsoom.app.R
 import com.noonsoom.app.core.billing.BillingManager
 import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.core.model.AppLanguage
+import com.noonsoom.app.core.model.AppThemeColor
 import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.OverlayEdge
 import com.noonsoom.app.ui.common.OrganicCard
@@ -817,6 +819,99 @@ fun SettingsScreen(
                     labelProvider = { mode -> stringResource(mode.labelRes()) },
                     onSelect = viewModel::setThemeMode
                 )
+            }
+
+            OrganicDivider()
+
+            // 테마 색상 (눈이 편안한 5종 팔레트)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.set_theme_color_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                val isDarkPalette = MaterialTheme.colorScheme.background.red < 0.2f
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    AppThemeColor.entries.forEach { palette ->
+                        val selected = config.themeColor == palette
+                        val swatchColor = androidx.compose.ui.graphics.Color(
+                            if (isDarkPalette) palette.darkSwatchHex else palette.lightSwatchHex
+                        )
+                        val checkColor = if (isDarkPalette) {
+                            androidx.compose.ui.graphics.Color(0xFF101413)
+                        } else {
+                            androidx.compose.ui.graphics.Color.White
+                        }
+                        val labelRes = when (palette) {
+                            AppThemeColor.SAGE -> R.string.theme_color_sage
+                            AppThemeColor.OCEAN -> R.string.theme_color_ocean
+                            AppThemeColor.AMBER -> R.string.theme_color_amber
+                            AppThemeColor.LAVENDER -> R.string.theme_color_lavender
+                            AppThemeColor.STONE -> R.string.theme_color_stone
+                        }
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { viewModel.setThemeColor(palette) }
+                                .padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(40.dp),
+                                shape = CircleShape,
+                                color = swatchColor,
+                                border = if (selected) {
+                                    BorderStroke(2.5.dp, MaterialTheme.colorScheme.onSurface)
+                                } else {
+                                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                }
+                            ) {
+                                if (selected) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = checkColor,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
 
             OrganicDivider()

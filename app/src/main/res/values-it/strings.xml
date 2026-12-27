@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">Questi esercizi servono al riposo visivo quotidiano e non sostituiscono diagnosi o cure mediche. Consulta un oculista in caso di sintomi.</string>
     <string name="stats_daily_activity_title">Registro attività giornaliere (%1$d)</string>
     <string name="stats_daily_activity_empty">Nessuna attività registrata in questo periodo.</string>
+    <string name="set_theme_color_title">Colore tema</string>
+    <string name="theme_color_sage">Salvia</string>
+    <string name="theme_color_ocean">Oceano</string>
+    <string name="theme_color_amber">Ambra</string>
+    <string name="theme_color_lavender">Lavanda</string>
+    <string name="theme_color_stone">Pietra</string>
 </resources>

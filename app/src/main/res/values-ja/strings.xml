@@ -231,4 +231,10 @@
     <string name="ex_medical_disclaimer">本機能は日常的な目の休息・疲労緩和を目的としており、医学的な診断や治療の代わりにはなりません。異常がある場合は眼科専門医にご相談ください。</string>
     <string name="stats_daily_activity_title">日別アクティビティ記録 (%1$d)</string>
     <string name="stats_daily_activity_empty">この期間に記録されたアクティビティはありません。</string>
+    <string name="set_theme_color_title">テーマカラー</string>
+    <string name="theme_color_sage">セージ</string>
+    <string name="theme_color_ocean">オーシャン</string>
+    <string name="theme_color_amber">アンバー</string>
+    <string name="theme_color_lavender">ラベンダー</string>
+    <string name="theme_color_stone">ストーン</string>
 </resources>

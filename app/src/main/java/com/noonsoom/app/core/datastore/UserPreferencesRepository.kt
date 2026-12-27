@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.noonsoom.app.core.model.AnimalCharacter
 import com.noonsoom.app.core.model.AppLanguage
+import com.noonsoom.app.core.model.AppThemeColor
 import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.OverlayEdge
@@ -58,6 +59,7 @@ class UserPreferencesRepository @Inject constructor(
         val COMBO_PURSUIT_PATTERNS = stringPreferencesKey("combo_pursuit_patterns")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val THEME_COLOR = stringPreferencesKey("theme_color")
         val EXERCISE_THEME_MODE = stringPreferencesKey("exercise_theme_mode")
         val IS_PRO_UNLOCKED = booleanPreferencesKey("is_pro_unlocked")
     }
@@ -103,6 +105,7 @@ class UserPreferencesRepository @Inject constructor(
             comboPursuitPatterns = PursuitPattern.parseComboSet(prefs[Keys.COMBO_PURSUIT_PATTERNS]),
             appLanguage = AppLanguage.fromName(prefs[Keys.APP_LANGUAGE]),
             themeMode = AppThemeMode.fromName(prefs[Keys.THEME_MODE]),
+            themeColor = AppThemeColor.fromName(prefs[Keys.THEME_COLOR]),
             exerciseThemeMode = prefs[Keys.EXERCISE_THEME_MODE]?.let { AppThemeMode.fromName(it) } ?: AppThemeMode.DARK,
             isProUnlocked = isPro
         )
@@ -248,6 +251,10 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setThemeMode(mode: AppThemeMode) {
         context.noonsoomDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setThemeColor(color: AppThemeColor) {
+        context.noonsoomDataStore.edit { it[Keys.THEME_COLOR] = color.name }
     }
 
     suspend fun setExerciseThemeMode(mode: AppThemeMode) {
