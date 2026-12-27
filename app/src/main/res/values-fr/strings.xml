@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">Séances réalisées ÷ objectif quotidien × 30</string>
     <string name="stats_care_formula_example_title">Exemple</string>
     <string name="stats_care_formula_example_body">60 min actives · clignement 2 min (30) · pause 20 min (3) · objectif 5 exercices\n\n• 24 clignements → (24÷30)×35 = 28,0 pts\n• 2 pauses → (2÷3)×35 = 23,3 pts\n• 5 exercices → (5÷5)×30 = 30,0 pts\n\nTotal : 81 pts (arrondi)</string>
+    <string name="ex_medical_disclaimer">Ces exercices visent le repos oculaire quotidien et ne remplacent pas un diagnostic ou un traitement médical. Consultez un spécialiste en cas de symptômes.</string>
+    <string name="stats_daily_activity_title">Journal d\'activité quotidien (%1$d)</string>
+    <string name="stats_daily_activity_empty">Aucune activité enregistrée sur cette période.</string>
 </resources>

@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">1日の運動目標回数に対する達成率 × 30</string>
     <string name="stats_care_formula_example_title">計算例</string>
     <string name="stats_care_formula_example_body">アクティブ60分・まばたき2分(推奨30回)・休憩20分(推奨3回)・運動目標5回の場合\n\n• まばたき24回 → (24÷30)×35 = 28.0点\n• 遠距離休憩2回 → (2÷3)×35 = 23.3点\n• 目の運動5回 → (5÷5)×30 = 30.0点\n\n合計：81点（四捨五入）</string>
+    <string name="ex_medical_disclaimer">本機能は日常的な目の休息・疲労緩和を目的としており、医学的な診断や治療の代わりにはなりません。異常がある場合は眼科専門医にご相談ください。</string>
+    <string name="stats_daily_activity_title">日別アクティビティ記録 (%1$d)</string>
+    <string name="stats_daily_activity_empty">この期間に記録されたアクティビティはありません。</string>
 </resources>

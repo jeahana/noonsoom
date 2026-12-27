@@ -404,7 +404,8 @@ fun OrganicPillChip(
 fun OrganicInfoHint(
     text: String,
     modifier: Modifier = Modifier,
-    centered: Boolean = false
+    centered: Boolean = false,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     Row(
         modifier = modifier,
@@ -418,7 +419,7 @@ fun OrganicInfoHint(
         Icon(
             imageVector = Icons.Outlined.Info,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = iconTint,
             modifier = Modifier
                 .padding(top = 1.dp)
                 .size(15.dp)

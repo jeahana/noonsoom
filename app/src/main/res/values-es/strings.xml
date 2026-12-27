@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">Sesiones completadas ÷ objetivo diario × 30</string>
     <string name="stats_care_formula_example_title">Ejemplo</string>
     <string name="stats_care_formula_example_body">60 min activos · parpadeo cada 2 min (30) · descanso cada 20 min (3) · meta 5 ejercicios\n\n• 24 parpadeos → (24÷30)×35 = 28.0 pts\n• 2 descansos → (2÷3)×35 = 23.3 pts\n• 5 ejercicios → (5÷5)×30 = 30.0 pts\n\nTotal: 81 pts (redondeado)</string>
+    <string name="ex_medical_disclaimer">Estos ejercicios son para el descanso y alivio diario de la fatiga visual y no sustituyen el diagnóstico ni el tratamiento médico. Consulta a un especialista ante cualquier síntoma.</string>
+    <string name="stats_daily_activity_title">Registro diario de actividad (%1$d)</string>
+    <string name="stats_daily_activity_empty">No hay actividad registrada en este período.</string>
 </resources>

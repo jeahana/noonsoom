@@ -63,60 +63,71 @@ fun HomeScreen(
     val isDark = MaterialTheme.colorScheme.background.red < 0.2f
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
-        // 1. 상단 헤더 ("눈숨" + 우측 "● 보호 활성" 배지)
-        OrganicScreenHeader(
-            title = stringResource(R.string.app_name),
-            trailing = {
-                val badgeBg = if (isActive) {
-                    MaterialTheme.colorScheme.secondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                }
-                val dotColor = if (isActive) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outline
-                }
-                val badgeText = when {
-                    !state.config.isServiceEnabled -> stringResource(R.string.home_status_off)
-                    state.runtime.isPaused -> stringResource(R.string.home_status_paused)
-                    else -> stringResource(R.string.home_badge_active)
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = badgeBg
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        // 1. 고정 상단 헤더 ("눈숨" + 우측 "● 보호 활성" 배지)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            OrganicScreenHeader(
+                title = stringResource(R.string.app_name),
+                trailing = {
+                    val badgeBg = if (isActive) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    }
+                    val dotColor = if (isActive) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    }
+                    val badgeText = when {
+                        !state.config.isServiceEnabled -> stringResource(R.string.home_status_off)
+                        state.runtime.isPaused -> stringResource(R.string.home_status_paused)
+                        else -> stringResource(R.string.home_badge_active)
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = badgeBg
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(dotColor)
-                        )
-                        Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (isActive) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(dotColor)
+                            )
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isActive) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                        }
                     }
                 }
-            }
-        )
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
 
         // 2. 실시간 눈 보호 히어로 카드
         val heroBg = if (isDark) {
@@ -338,6 +349,7 @@ fun HomeScreen(
                 value = stringResource(R.string.unit_times, today?.completedExerciseCount ?: 0),
                 modifier = Modifier.weight(1f)
             )
+        }
         }
     }
 }

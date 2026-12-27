@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +45,7 @@ import com.noonsoom.app.ui.common.ExerciseDurationPill
 import com.noonsoom.app.ui.common.ExerciseIconCircle
 import com.noonsoom.app.ui.common.OrganicCard
 import com.noonsoom.app.ui.common.OrganicDivider
+import com.noonsoom.app.ui.common.OrganicInfoHint
 import com.noonsoom.app.ui.common.OrganicPillChip
 import com.noonsoom.app.ui.common.OrganicScreenHeader
 import com.noonsoom.app.ui.common.OrganicSegmentedCapsule
@@ -60,22 +62,31 @@ fun ExerciseHubScreen(
     val config by viewModel.config.collectAsStateWithLifecycle()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
             OrganicScreenHeader(
                 title = stringResource(R.string.ex_hub_title)
             )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             Text(
                 text = stringResource(R.string.ex_hub_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
 
         // 시안 3: 5가지 눈운동 루틴 단일 통합 카드 리스트
         OrganicCard {
@@ -143,6 +154,15 @@ fun ExerciseHubScreen(
                 }
             }
         }
+
+        val isDark = MaterialTheme.colorScheme.background.red < 0.2f
+        OrganicInfoHint(
+            text = stringResource(R.string.ex_medical_disclaimer),
+            iconTint = if (isDark) Color(0xFFFFCA28) else Color(0xFFD98A00),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp)
+        )
 
         // 눈운동 설정 (Direction 4 통일형 그룹 카드 + 필 세그먼트 캡슐)
         Text(
@@ -230,6 +250,7 @@ fun ExerciseHubScreen(
                     fontWeight = FontWeight.SemiBold
                 )
             }
+        }
         }
     }
 }

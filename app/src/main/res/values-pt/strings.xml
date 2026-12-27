@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">Sessões concluídas ÷ meta diária × 30</string>
     <string name="stats_care_formula_example_title">Exemplo</string>
     <string name="stats_care_formula_example_body">60 min ativos · piscada 2 min (30) · pausa 20 min (3) · meta 5 exercícios\n\n• 24 piscadas → (24÷30)×35 = 28,0 pts\n• 2 pausas → (2÷3)×35 = 23,3 pts\n• 5 exercícios → (5÷5)×30 = 30,0 pts\n\nTotal: 81 pts (arredondado)</string>
+    <string name="ex_medical_disclaimer">Estes exercícios são para descanso e alívio diário da fadiga ocular e não substituem diagnóstico ou tratamento médico. Consulte um especialista se houver sintomas.</string>
+    <string name="stats_daily_activity_title">Registro diário de atividades (%1$d)</string>
+    <string name="stats_daily_activity_empty">Nenhuma atividade registrada neste período.</string>
 </resources>

@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">Completed sessions ÷ daily exercise goal × 30</string>
     <string name="stats_care_formula_example_title">Example</string>
     <string name="stats_care_formula_example_body">Active time 60 min · Blink interval 2 min (expected 30) · Rest interval 20 min (expected 3) · Exercise goal 5\n\n• 24 blinks → (24÷30)×35 = 28.0 pts\n• 2 far rests → (2÷3)×35 = 23.3 pts\n• 5 exercises → (5÷5)×30 = 30.0 pts\n\nTotal: 81 pts (rounded)</string>
+    <string name="ex_medical_disclaimer">These eye exercises are for everyday eye rest and fatigue relief, not a substitute for medical diagnosis or treatment. Consult an eye specialist if symptoms persist.</string>
+    <string name="stats_daily_activity_title">Daily Activity Log (%1$d)</string>
+    <string name="stats_daily_activity_empty">No recorded activity in this period.</string>
 </resources>

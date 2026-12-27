@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">Sessioni completate ÷ obiettivo giornaliero × 30</string>
     <string name="stats_care_formula_example_title">Esempio</string>
     <string name="stats_care_formula_example_body">60 min attivi · ammiccamento 2 min (30) · pausa 20 min (3) · obiettivo 5 esercizi\n\n• 24 ammiccamenti → (24÷30)×35 = 28,0 pt\n• 2 pause → (2÷3)×35 = 23,3 pt\n• 5 esercizi → (5÷5)×30 = 30,0 pt\n\nTotale: 81 pt (arrotondato)</string>
+    <string name="ex_medical_disclaimer">Questi esercizi servono al riposo visivo quotidiano e non sostituiscono diagnosi o cure mediche. Consulta un oculista in caso di sintomi.</string>
+    <string name="stats_daily_activity_title">Registro attività giornaliere (%1$d)</string>
+    <string name="stats_daily_activity_empty">Nessuna attività registrata in questo periodo.</string>
 </resources>

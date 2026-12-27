@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">完成次數 ÷ 每日訓練目標 × 30</string>
     <string name="stats_care_formula_example_title">計算範例</string>
     <string name="stats_care_formula_example_body">活躍60分鐘 · 眨眼2分鐘(建議30次) · 遠眺20分鐘(建議3次) · 訓練目標5次\n\n• 眨眼24次 → (24÷30)×35 = 28.0分\n• 遠眺2次 → (2÷3)×35 = 23.3分\n• 訓練5次 → (5÷5)×30 = 30.0分\n\n總計：81分（四捨五入）</string>
+    <string name="ex_medical_disclaimer">本眼部訓練僅供日常眼部放鬆與緩解疲勞，無法替代醫學診斷或治療。如有異常症狀請諮詢眼科醫師。</string>
+    <string name="stats_daily_activity_title">每日活動記錄 (%1$d)</string>
+    <string name="stats_daily_activity_empty">所選期間內尚無活動記錄。</string>
 </resources>

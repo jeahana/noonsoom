@@ -20,6 +20,13 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+private val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE daily_usage ADD COLUMN lastBlinkTimestamp INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE daily_usage ADD COLUMN lastTwentyRestTimestamp INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
@@ -32,7 +39,7 @@ object AppModule {
             NoonsoomDatabase::class.java,
             "noonsoom.db"
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides

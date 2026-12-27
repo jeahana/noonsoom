@@ -21,5 +21,7 @@ data class DailyUsageEntity(
     val totalActiveMinutes: Int = 0,
     val blinkTriggerCount: Int = 0,
     val twentyRestCount: Int = 0,
-    val completedExerciseCount: Int = 0
+    val completedExerciseCount: Int = 0,
+    val lastBlinkTimestamp: Long = 0L,
+    val lastTwentyRestTimestamp: Long = 0L
 )

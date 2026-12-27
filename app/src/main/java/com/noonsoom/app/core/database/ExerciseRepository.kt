@@ -82,7 +82,10 @@ class ExerciseRepository @Inject constructor(
         val key = todayKey()
         val existing = dailyUsageDao.getByDate(key) ?: DailyUsageEntity(date = key)
         dailyUsageDao.upsert(
-            existing.copy(blinkTriggerCount = existing.blinkTriggerCount + 1)
+            existing.copy(
+                blinkTriggerCount = existing.blinkTriggerCount + 1,
+                lastBlinkTimestamp = System.currentTimeMillis()
+            )
         )
     }
 
@@ -90,7 +93,10 @@ class ExerciseRepository @Inject constructor(
         val key = todayKey()
         val existing = dailyUsageDao.getByDate(key) ?: DailyUsageEntity(date = key)
         dailyUsageDao.upsert(
-            existing.copy(twentyRestCount = existing.twentyRestCount + 1)
+            existing.copy(
+                twentyRestCount = existing.twentyRestCount + 1,
+                lastTwentyRestTimestamp = System.currentTimeMillis()
+            )
         )
     }
 

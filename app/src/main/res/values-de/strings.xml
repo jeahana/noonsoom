@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">Absolvierte Übungen ÷ Tagesziel × 30</string>
     <string name="stats_care_formula_example_title">Beispiel</string>
     <string name="stats_care_formula_example_body">60 Min. aktiv · Blinzeln alle 2 Min. (30) · Pause alle 20 Min. (3) · Übungsziel 5\n\n• 24 Blinzeln → (24÷30)×35 = 28,0 Pkt.\n• 2 Pausen → (2÷3)×35 = 23,3 Pkt.\n• 5 Übungen → (5÷5)×30 = 30,0 Pkt.\n\nGesamt: 81 Pkt. (gerundet)</string>
+    <string name="ex_medical_disclaimer">Diese Augenübungen dienen der täglichen Entspannung und ersetzen keine ärztliche Diagnose oder Behandlung. Bei anhaltenden Beschwerden wende dich an einen Augenarzt.</string>
+    <string name="stats_daily_activity_title">Tägliches Aktivitätsprotokoll (%1$d)</string>
+    <string name="stats_daily_activity_empty">Keine Aktivitäten in diesem Zeitraum.</string>
 </resources>

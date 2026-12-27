@@ -2,8 +2,10 @@ package com.noonsoom.app.ui.stats
 
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +62,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noonsoom.app.R
 import com.noonsoom.app.core.database.DailyUsageEntity
+import com.noonsoom.app.core.database.ExerciseSessionEntity
 import com.noonsoom.app.core.model.BlinkConfig
+import com.noonsoom.app.core.model.ExerciseType
+import com.noonsoom.app.ui.common.ExerciseIconCircle
 import com.noonsoom.app.ui.common.OrganicCard
 import com.noonsoom.app.ui.common.OrganicDivider
 import com.noonsoom.app.ui.common.OrganicInfoHint
@@ -65,9 +73,25 @@ import com.noonsoom.app.ui.common.OrganicScreenHeader
 import com.noonsoom.app.ui.common.OrganicSegmentedCapsule
 import com.noonsoom.app.ui.common.ProUpgradeDialog
 import com.noonsoom.app.ui.common.findActivity
+import com.noonsoom.app.ui.common.titleRes
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
+
+private sealed interface DailyActivityKind {
+    data class Exercise(val type: ExerciseType) : DailyActivityKind
+    data object Blink : DailyActivityKind
+    data object TwentyRest : DailyActivityKind
+}
+
+private data class DailyActivityEntry(
+    val date: LocalDate,
+    val kind: DailyActivityKind,
+    val count: Int,
+    val lastTimestamp: Long
+)
 
 private data class DailyStatPoint(
     val date: LocalDate,
@@ -113,32 +137,57 @@ fun StatsScreen(
         val activeDays = state.dailyUsage.count { it.totalActiveMinutes > 0 }
         if (activeDays > 0) (total.toFloat() / activeDays).roundToInt() else 0
     }
+    val dailyActivities = remember(state.dailyUsage, state.sessions) {
+        buildDailyActivityEntries(
+            usageList = state.dailyUsage,
+            sessions = state.sessions,
+            limit = 50
+        )
+    }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
-        OrganicScreenHeader(
-            title = stringResource(R.string.nav_stats)
-        )
-
-        // 기간 선택 세그먼트 캡슐 (7일 무료 / 30일·90일 Pro)
-        OrganicSegmentedCapsule(
-            options = listOf(7, 30, 90),
-            selected = state.selectedDays,
-            labelProvider = { days -> stringResource(R.string.stats_last_days, days) },
-            lockedPredicate = { days -> days > 7 && !state.isProUnlocked },
-            onSelect = { days ->
-                if (days > 7 && !state.isProUnlocked) {
-                    showProDialog = true
-                } else {
-                    viewModel.setDays(days)
-                }
+        // 고정 상단 영역: 타이틀 + 개방형 밑줄 기간 탭 (최근 7일 / 30일 / 90일)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+            ) {
+                OrganicScreenHeader(
+                    title = stringResource(R.string.nav_stats)
+                )
             }
-        )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            StatsPeriodTabBar(
+                options = listOf(7, 30, 90),
+                selected = state.selectedDays,
+                isProUnlocked = state.isProUnlocked,
+                onSelect = { days ->
+                    if (days > 7 && !state.isProUnlocked) {
+                        showProDialog = true
+                    } else {
+                        viewModel.setDays(days)
+                    }
+                }
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
 
         // 상단 3열 2줄 컴팩트 요약 (눈운동 목표 달성 · 눈 케어 목표 달성 · 일일 평균 활성시간)
         Row(
@@ -178,6 +227,9 @@ fun StatsScreen(
             onShowFormula = { showCareFormulaDialog = true }
         )
 
+        // 일별 활동 기록 (각 눈운동 · 눈 깜박임 · 20-20-20 원거리 휴식, 최근 50건)
+        DailyActivitySection(entries = dailyActivities)
+
         // 90일 초과 자동 삭제 안내문 (좌측 정렬)
         OrganicInfoHint(
             text = stringResource(R.string.stats_retention_notice),
@@ -186,6 +238,7 @@ fun StatsScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp, vertical = 6.dp)
         )
+        }
     }
 
     if (showCareFormulaDialog) {
@@ -209,6 +262,72 @@ fun StatsScreen(
             },
             onDismiss = { showProDialog = false }
         )
+    }
+}
+
+@Composable
+private fun StatsPeriodTabBar(
+    options: List<Int>,
+    selected: Int,
+    isProUnlocked: Boolean,
+    onSelect: (Int) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            options.forEach { days ->
+                val isSelected = days == selected
+                val isLocked = days > 7 && !isProUnlocked
+                val textColor = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelect(days) },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.stats_last_days, days),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = textColor,
+                            maxLines = 1
+                        )
+                        if (isLocked) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = "Pro",
+                                tint = textColor,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.72f)
+                            .height(2.5.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+                            )
+                    )
+                }
+            }
+        }
+        OrganicDivider()
     }
 }
 
@@ -776,4 +895,200 @@ private fun formatActiveTime(totalMinutes: Int): String {
     val h = totalMinutes / 60
     val m = totalMinutes % 60
     return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
+
+@Composable
+private fun DailyActivitySection(
+    entries: List<DailyActivityEntry>
+) {
+    val dateTimeFmt = remember { DateTimeFormatter.ofPattern("MM/dd HH:mm") }
+    val dateOnlyFmt = remember { DateTimeFormatter.ofPattern("MM/dd") }
+    val zone = remember { ZoneId.systemDefault() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.stats_daily_activity_title, entries.size),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (entries.isEmpty()) {
+            OrganicCard {
+                Text(
+                    text = stringResource(R.string.stats_daily_activity_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            OrganicCard {
+                entries.forEachIndexed { idx, entry ->
+                    val title = when (val k = entry.kind) {
+                        is DailyActivityKind.Exercise -> stringResource(k.type.titleRes())
+                        DailyActivityKind.Blink -> stringResource(R.string.set_cat_blink)
+                        DailyActivityKind.TwentyRest -> stringResource(R.string.home_twenty_title)
+                    }
+                    val timeText = if (entry.lastTimestamp > 0L) {
+                        Instant.ofEpochMilli(entry.lastTimestamp).atZone(zone).format(dateTimeFmt)
+                    } else {
+                        entry.date.format(dateOnlyFmt)
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        when (val k = entry.kind) {
+                            is DailyActivityKind.Exercise -> {
+                                ExerciseIconCircle(type = k.type, size = 36.dp, iconSize = 18.dp)
+                            }
+                            DailyActivityKind.Blink -> {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Visibility,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                            DailyActivityKind.TwentyRest -> {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Timer,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = timeText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = stringResource(R.string.unit_times, entry.count),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
+                    if (idx < entries.lastIndex) {
+                        OrganicDivider()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun buildDailyActivityEntries(
+    usageList: List<DailyUsageEntity>,
+    sessions: List<ExerciseSessionEntity>,
+    limit: Int = 50
+): List<DailyActivityEntry> {
+    val zone = ZoneId.systemDefault()
+    val isoFmt = DateTimeFormatter.ISO_LOCAL_DATE
+    val result = mutableListOf<DailyActivityEntry>()
+
+    // 1. 일별 각 눈운동 집계 (동일 날짜·동일 운동을 합산 + 최종 수행일시)
+    sessions
+        .mapNotNull { s ->
+            val type = runCatching { ExerciseType.valueOf(s.moduleType) }.getOrNull() ?: return@mapNotNull null
+            val date = Instant.ofEpochMilli(s.timestamp).atZone(zone).toLocalDate()
+            Triple(date, type, s.timestamp)
+        }
+        .groupBy { (date, type, _) -> date to type }
+        .forEach { (key, list) ->
+            val (date, type) = key
+            result.add(
+                DailyActivityEntry(
+                    date = date,
+                    kind = DailyActivityKind.Exercise(type),
+                    count = list.size,
+                    lastTimestamp = list.maxOf { it.third }
+                )
+            )
+        }
+
+    // 2. 일별 눈 깜박임 · 20-20-20 원거리 휴식 집계
+    usageList.forEach { usage ->
+        val date = runCatching { LocalDate.parse(usage.date, isoFmt) }.getOrNull() ?: return@forEach
+        if (usage.blinkTriggerCount > 0) {
+            result.add(
+                DailyActivityEntry(
+                    date = date,
+                    kind = DailyActivityKind.Blink,
+                    count = usage.blinkTriggerCount,
+                    lastTimestamp = usage.lastBlinkTimestamp
+                )
+            )
+        }
+        if (usage.twentyRestCount > 0) {
+            result.add(
+                DailyActivityEntry(
+                    date = date,
+                    kind = DailyActivityKind.TwentyRest,
+                    count = usage.twentyRestCount,
+                    lastTimestamp = usage.lastTwentyRestTimestamp
+                )
+            )
+        }
+    }
+
+    return result
+        .sortedWith(
+            compareByDescending<DailyActivityEntry> { it.date }
+                .thenByDescending { it.lastTimestamp }
+        )
+        .take(limit)
 }

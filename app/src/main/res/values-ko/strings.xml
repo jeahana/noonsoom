@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">일별 눈운동 목표 횟수 대비 실제 달성률 × 30</string>
     <string name="stats_care_formula_example_title">계산 예시</string>
     <string name="stats_care_formula_example_body">활성시간 60분 · 깜박임 주기 2분(권장 30회) · 휴식 주기 20분(권장 3회) · 눈운동 목표 5회 기준\n\n• 깜박임 24회 → (24÷30)×35 = 28.0점\n• 원거리 휴식 2회 → (2÷3)×35 = 23.3점\n• 눈운동 5회 → (5÷5)×30 = 30.0점\n\n총합: 81점 (반올림)</string>
+    <string name="ex_medical_disclaimer">본 눈운동은 일상적인 눈 휴식·피로 완화용이며 의학적 진단·치료를 대체하지 않습니다. 이상 증상 시 전문의와 상담하세요.</string>
+    <string name="stats_daily_activity_title">일별 활동 기록 (%1$d)</string>
+    <string name="stats_daily_activity_empty">선택한 기간에 기록된 활동이 없습니다.</string>
 </resources>

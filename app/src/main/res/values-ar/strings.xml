@@ -228,4 +228,7 @@
     <string name="stats_care_formula_item_ex_desc">الجلسات المكتملة ÷ الهدف اليومي × 30</string>
     <string name="stats_care_formula_example_title">مثال</string>
     <string name="stats_care_formula_example_body">نشاط 60 دقيقة · رمش كل دقيقتين (30) · راحة كل 20 دقيقة (3) · هدف التمارين 5\n\n• 24 رمشة → (24÷30)×35 = 28.0\n• 2 راحة → (2÷3)×35 = 23.3\n• 5 تمارين → (5÷5)×30 = 30.0\n\nالمجموع: 81 نقطة (بالتقريب)</string>
+    <string name="ex_medical_disclaimer">تهدف تمارين العين هذه إلى الراحة اليومية وتخفيف الإجهاد ولا تغني عن التشخيص أو العلاج الطبي. استشر طبيب عيون عند ظهور أي أعراض.</string>
+    <string name="stats_daily_activity_title">سجل النشاط اليومي (%1$d)</string>
+    <string name="stats_daily_activity_empty">لا يوجد نشاط مسجل في هذه الفترة.</string>
 </resources>
