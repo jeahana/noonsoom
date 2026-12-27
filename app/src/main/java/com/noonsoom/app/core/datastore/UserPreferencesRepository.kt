@@ -39,6 +39,7 @@ class UserPreferencesRepository @Inject constructor(
         val OVERLAY_VERTICAL_POSITION = floatPreferencesKey("overlay_vertical_position")
         val OVERLAY_SCALE = floatPreferencesKey("overlay_scale")
         val OVERLAY_ALPHA = floatPreferencesKey("overlay_alpha")
+        val TWENTY_REST_ALPHA = floatPreferencesKey("twenty_rest_alpha")
         val OVERLAY_PADDING_TOP_DP = intPreferencesKey("overlay_padding_top_dp")
         val OVERLAY_PADDING_BOTTOM_DP = intPreferencesKey("overlay_padding_bottom_dp")
         val OVERLAY_PADDING_LEFT_DP = intPreferencesKey("overlay_padding_left_dp")
@@ -52,6 +53,8 @@ class UserPreferencesRepository @Inject constructor(
         val FOCUS_SHIFT_SETS = intPreferencesKey("focus_shift_sets")
         val PURSUIT_DURATION_SECONDS = intPreferencesKey("pursuit_duration_seconds")
         val BREATHE_DURATION_SECONDS = intPreferencesKey("breathe_duration_seconds")
+        val DAILY_EXERCISE_GOAL = intPreferencesKey("daily_exercise_goal")
+        val DAILY_CARE_SCORE_GOAL = intPreferencesKey("daily_care_score_goal")
         val COMBO_PURSUIT_PATTERNS = stringPreferencesKey("combo_pursuit_patterns")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -76,11 +79,12 @@ class UserPreferencesRepository @Inject constructor(
             isTwentyRuleEnabled = prefs[Keys.IS_TWENTY_RULE_ENABLED] ?: true,
             blinkIntervalMinutes = (prefs[Keys.BLINK_INTERVAL_MINUTES] ?: 5).coerceIn(1, 20),
             blinkCount = effectiveBlinkCount,
-            nudgeIntervalMinutes = prefs[Keys.NUDGE_INTERVAL_MINUTES] ?: 20,
+            nudgeIntervalMinutes = (prefs[Keys.NUDGE_INTERVAL_MINUTES] ?: 20).coerceIn(2, 60),
             overlayEdge = effectiveEdge,
             overlayVerticalPosition = (prefs[Keys.OVERLAY_VERTICAL_POSITION] ?: 0.45f).coerceIn(0.2f, 0.8f),
             overlayScale = effectiveScale,
             overlayAlpha = (prefs[Keys.OVERLAY_ALPHA] ?: 1.0f).coerceIn(0.4f, 1.0f),
+            twentyRestAlpha = (prefs[Keys.TWENTY_REST_ALPHA] ?: 0.8f).coerceIn(0.4f, 1.0f),
             overlayPaddingTopDp = (prefs[Keys.OVERLAY_PADDING_TOP_DP] ?: 0).coerceIn(0, 64),
             overlayPaddingBottomDp = (prefs[Keys.OVERLAY_PADDING_BOTTOM_DP] ?: 0).coerceIn(0, 64),
             overlayPaddingLeftDp = (prefs[Keys.OVERLAY_PADDING_LEFT_DP] ?: 5).coerceIn(0, 64),
@@ -94,6 +98,8 @@ class UserPreferencesRepository @Inject constructor(
             focusShiftSets = (prefs[Keys.FOCUS_SHIFT_SETS] ?: 8).coerceIn(7, 10),
             pursuitDurationSeconds = (prefs[Keys.PURSUIT_DURATION_SECONDS] ?: 40).coerceIn(35, 55),
             breatheDurationSeconds = (prefs[Keys.BREATHE_DURATION_SECONDS] ?: 60).coerceIn(50, 80),
+            dailyExerciseGoal = (prefs[Keys.DAILY_EXERCISE_GOAL] ?: 5).coerceIn(1, 20),
+            dailyCareScoreGoal = (prefs[Keys.DAILY_CARE_SCORE_GOAL] ?: 80).coerceIn(50, 100),
             comboPursuitPatterns = PursuitPattern.parseComboSet(prefs[Keys.COMBO_PURSUIT_PATTERNS]),
             appLanguage = AppLanguage.fromName(prefs[Keys.APP_LANGUAGE]),
             themeMode = AppThemeMode.fromName(prefs[Keys.THEME_MODE]),
@@ -119,7 +125,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setNudgeIntervalMinutes(minutes: Int) {
-        context.noonsoomDataStore.edit { it[Keys.NUDGE_INTERVAL_MINUTES] = minutes.coerceIn(5, 120) }
+        context.noonsoomDataStore.edit { it[Keys.NUDGE_INTERVAL_MINUTES] = minutes.coerceIn(2, 60) }
     }
 
     suspend fun setOverlayEdge(edge: OverlayEdge) {
@@ -136,6 +142,10 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setOverlayAlpha(alpha: Float) {
         context.noonsoomDataStore.edit { it[Keys.OVERLAY_ALPHA] = alpha.coerceIn(0.4f, 1.0f) }
+    }
+
+    suspend fun setTwentyRestAlpha(alpha: Float) {
+        context.noonsoomDataStore.edit { it[Keys.TWENTY_REST_ALPHA] = alpha.coerceIn(0.4f, 1.0f) }
     }
 
     suspend fun setOverlayPaddingTop(dp: Int) {
@@ -196,6 +206,14 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setBreatheDurationSeconds(seconds: Int) {
         context.noonsoomDataStore.edit { it[Keys.BREATHE_DURATION_SECONDS] = seconds.coerceIn(50, 80) }
+    }
+
+    suspend fun setDailyExerciseGoal(goal: Int) {
+        context.noonsoomDataStore.edit { it[Keys.DAILY_EXERCISE_GOAL] = goal.coerceIn(1, 20) }
+    }
+
+    suspend fun setDailyCareScoreGoal(goal: Int) {
+        context.noonsoomDataStore.edit { it[Keys.DAILY_CARE_SCORE_GOAL] = goal.coerceIn(50, 100) }
     }
 
     suspend fun toggleComboPursuitPattern(pattern: PursuitPattern) {

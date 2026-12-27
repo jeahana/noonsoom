@@ -16,6 +16,9 @@ interface ExerciseSessionDao {
 
     @Query("SELECT * FROM exercise_sessions ORDER BY timestamp DESC LIMIT :limit")
     fun observeRecent(limit: Int = 30): Flow<List<ExerciseSessionEntity>>
+
+    @Query("DELETE FROM exercise_sessions WHERE timestamp < :cutoffTimestamp")
+    suspend fun deleteOlderThan(cutoffTimestamp: Long)
 }
 
 @Dao
@@ -31,4 +34,7 @@ interface DailyUsageDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: DailyUsageEntity)
+
+    @Query("DELETE FROM daily_usage WHERE date < :cutoffDate")
+    suspend fun deleteOlderThan(cutoffDate: String)
 }

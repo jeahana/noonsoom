@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. 伸遠</string>
     <string name="convergence_card_2">2. 拉近保持</string>
     <string name="convergence_card_3">3. 推遠放鬆</string>
+    <string name="home_twenty_meaning">20-20-20是指每20分鐘向20英尺（約6公尺）外遠眺20秒。</string>
+    <string name="set_twenty_interval">休息週期</string>
+    <string name="set_cat_blink">眨眼提醒</string>
+    <string name="home_metric_twenty">遠眺休息</string>
+    <string name="set_daily_exercise_goal">每日眼部運動目標</string>
+    <string name="stats_protection_rate">護眼保護率</string>
+    <string name="stats_daily_exercise_chart">每日眼部運動次數</string>
+    <string name="stats_goal_badge">目標 %1$d次</string>
+    <string name="stats_care_score_chart">每日護眼評分 (0–100分)</string>
+    <string name="stats_avg_score">平均 %1$d分</string>
+    <string name="stats_retention_notice">超過90天的統計資料將自動刪除。</string>
+    <string name="set_daily_care_goal">每日護眼評分目標</string>
+    <string name="stats_care_goal_badge">目標 %1$d%%</string>
+    <string name="stats_goal_ex_met">運動目標達成</string>
+    <string name="stats_goal_care_met">護眼目標達成</string>
+    <string name="stats_avg_active_time">日均活躍時間</string>
+    <string name="stats_care_formula_link">護眼評分計算說明</string>
+    <string name="stats_care_formula_title">護眼評分計算方式</string>
+    <string name="stats_care_formula_intro">綜合每日眨眼、20-20-20遠眺與眼部訓練達成率的習慣指數（0~100分），每項最高計100%。</string>
+    <string name="stats_care_formula_item_blink_title">1. 眨眼提醒（最高35分）</string>
+    <string name="stats_care_formula_item_blink_desc">實際次數 ÷ 建議次數（活躍時長 ÷ 提醒週期）× 35</string>
+    <string name="stats_care_formula_item_rest_title">2. 20-20-20 遠眺休息（最高35分）</string>
+    <string name="stats_care_formula_item_rest_desc">實際次數 ÷ 建議次數（活躍時長 ÷ 休息週期）× 35</string>
+    <string name="stats_care_formula_item_ex_title">3. 眼部訓練（最高30分）</string>
+    <string name="stats_care_formula_item_ex_desc">完成次數 ÷ 每日訓練目標 × 30</string>
+    <string name="stats_care_formula_example_title">計算範例</string>
+    <string name="stats_care_formula_example_body">活躍60分鐘 · 眨眼2分鐘(建議30次) · 遠眺20分鐘(建議3次) · 訓練目標5次\n\n• 眨眼24次 → (24÷30)×35 = 28.0分\n• 遠眺2次 → (2÷3)×35 = 23.3分\n• 訓練5次 → (5÷5)×30 = 30.0分\n\n總計：81分（四捨五入）</string>
 </resources>

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -84,6 +85,7 @@ import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.OverlayEdge
 import com.noonsoom.app.ui.common.OrganicCard
 import com.noonsoom.app.ui.common.OrganicDivider
+import com.noonsoom.app.ui.common.OrganicInfoHint
 import com.noonsoom.app.ui.common.OrganicInlineStepper
 import com.noonsoom.app.ui.common.OrganicScreenHeader
 import com.noonsoom.app.ui.common.OrganicSegmentedCapsule
@@ -304,7 +306,12 @@ fun SettingsScreen(
             }
         }
 
-        // 통일된 슬라이더 없는 오버레이 & 깜박임 제어 그룹 카드 (Direction 4)
+        // 카테고리 1: 눈 깜박임 (깜박임 횟수 ~ 깜박임 유도 주기)
+        Text(
+            text = stringResource(R.string.set_cat_blink),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
         OrganicCard {
             // 1. 깜박임 횟수
             Column(
@@ -523,6 +530,189 @@ fun SettingsScreen(
             }
         }
 
+        // 카테고리 2: 20-20-20 원거리 휴식 (투명도 + 휴식 주기)
+        Text(
+            text = stringResource(R.string.home_twenty_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        OrganicCard {
+            // 1. 투명도 (인라인 스테퍼 + 60~100% 프리셋)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val twentyAlphaPercent = (config.twentyRestAlpha * 100).roundToInt()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_opacity),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = "$twentyAlphaPercent%",
+                        canDecrement = config.twentyRestAlpha > 0.41f,
+                        canIncrement = config.twentyRestAlpha < 0.99f,
+                        onDecrement = {
+                            viewModel.setTwentyRestAlpha((config.twentyRestAlpha - 0.1f).coerceIn(0.4f, 1.0f))
+                        },
+                        onIncrement = {
+                            viewModel.setTwentyRestAlpha((config.twentyRestAlpha + 0.1f).coerceIn(0.4f, 1.0f))
+                        }
+                    )
+                }
+                val alphaPresets = listOf(0.6f, 0.7f, 0.8f, 0.9f, 1.0f)
+                OrganicSegmentedCapsule(
+                    options = alphaPresets,
+                    selected = alphaPresets.firstOrNull { abs(config.twentyRestAlpha - it) < 0.01f },
+                    labelProvider = { preset -> "${(preset * 100).roundToInt()}%" },
+                    onSelect = viewModel::setTwentyRestAlpha
+                )
+            }
+
+            OrganicDivider()
+
+            // 2. 휴식 주기 (인라인 스테퍼 + 2, 10, 20, 30분 프리셋)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_twenty_interval),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = stringResource(R.string.unit_min, config.nudgeIntervalMinutes),
+                        canDecrement = config.nudgeIntervalMinutes > 2,
+                        canIncrement = config.nudgeIntervalMinutes < 60,
+                        onDecrement = {
+                            viewModel.setNudgeInterval((config.nudgeIntervalMinutes - 1).coerceIn(2, 60))
+                        },
+                        onIncrement = {
+                            viewModel.setNudgeInterval((config.nudgeIntervalMinutes + 1).coerceIn(2, 60))
+                        }
+                    )
+                }
+                val nudgePresets = listOf(20, 30, 40, 50, 60)
+                OrganicSegmentedCapsule(
+                    options = nudgePresets,
+                    selected = nudgePresets.firstOrNull { it == config.nudgeIntervalMinutes },
+                    labelProvider = { min -> stringResource(R.string.unit_min, min) },
+                    onSelect = viewModel::setNudgeInterval
+                )
+            }
+        }
+
+        // 20초 원거리 휴식 미리보기 버튼
+        FilledTonalButton(
+            onClick = viewModel::previewTwentyRest,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = CircleShape,
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ) {
+            Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.home_twenty_preview), fontWeight = FontWeight.Bold)
+        }
+
+        // 일별 눈운동 목표 횟수
+        OrganicCard {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_daily_exercise_goal),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = stringResource(R.string.unit_times, config.dailyExerciseGoal),
+                        canDecrement = config.dailyExerciseGoal > 1,
+                        canIncrement = config.dailyExerciseGoal < 20,
+                        onDecrement = {
+                            viewModel.setDailyExerciseGoal((config.dailyExerciseGoal - 1).coerceIn(1, 20))
+                        },
+                        onIncrement = {
+                            viewModel.setDailyExerciseGoal((config.dailyExerciseGoal + 1).coerceIn(1, 20))
+                        }
+                    )
+                }
+                val goalPresets = listOf(3, 5, 7, 10)
+                OrganicSegmentedCapsule(
+                    options = goalPresets,
+                    selected = goalPresets.firstOrNull { it == config.dailyExerciseGoal },
+                    labelProvider = { count -> stringResource(R.string.unit_times, count) },
+                    onSelect = viewModel::setDailyExerciseGoal
+                )
+            }
+
+            OrganicDivider()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_daily_care_goal),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    OrganicInlineStepper(
+                        valueText = "${config.dailyCareScoreGoal}%",
+                        canDecrement = config.dailyCareScoreGoal > 50,
+                        canIncrement = config.dailyCareScoreGoal < 100,
+                        onDecrement = {
+                            viewModel.setDailyCareScoreGoal((config.dailyCareScoreGoal - 5).coerceIn(50, 100))
+                        },
+                        onIncrement = {
+                            viewModel.setDailyCareScoreGoal((config.dailyCareScoreGoal + 5).coerceIn(50, 100))
+                        }
+                    )
+                }
+                val careGoalPresets = listOf(70, 75, 80, 85, 90)
+                OrganicSegmentedCapsule(
+                    options = careGoalPresets,
+                    selected = careGoalPresets.firstOrNull { it == config.dailyCareScoreGoal },
+                    labelProvider = { score -> "$score%" },
+                    onSelect = viewModel::setDailyCareScoreGoal
+                )
+            }
+        }
+
         // 상하좌우 가장자리 여백 (십자 박스 모델 컨트롤 — 슬라이더 없는 스테퍼+프리셋 통일)
         OverlayMarginBoxModelCard(
             character = config.animalCharacter,
@@ -648,10 +838,8 @@ fun SettingsScreen(
                     labelProvider = { mode -> stringResource(mode.labelRes()) },
                     onSelect = viewModel::setExerciseThemeMode
                 )
-                Text(
-                    text = stringResource(R.string.set_exercise_theme_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                OrganicInfoHint(
+                    text = stringResource(R.string.set_exercise_theme_hint)
                 )
             }
 
@@ -1416,10 +1604,8 @@ private fun OverlayMarginBoxModelCard(
                 Text(stringResource(R.string.set_margin_reset), fontWeight = FontWeight.SemiBold)
             }
 
-            Text(
-                text = stringResource(R.string.set_margin_tip),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            OrganicInfoHint(
+                text = stringResource(R.string.set_margin_tip)
             )
         }
     }

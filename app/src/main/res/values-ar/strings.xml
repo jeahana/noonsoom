@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. مدّ</string>
     <string name="convergence_card_2">2. تقريب</string>
     <string name="convergence_card_3">3. إبعاد</string>
+    <string name="home_twenty_meaning">تعني قاعدة 20-20-20 النظر إلى مسافة 20 قدمًا (~6 أمتار) لمدة 20 ثانية كل 20 دقيقة.</string>
+    <string name="set_twenty_interval">فترة الاستراحة</string>
+    <string name="set_cat_blink">رمش العين</string>
+    <string name="home_metric_twenty">استراحة بعيدة</string>
+    <string name="set_daily_exercise_goal">الهدف اليومي لتمارين العين</string>
+    <string name="stats_protection_rate">نسبة الحماية</string>
+    <string name="stats_daily_exercise_chart">تمارين العين اليومية</string>
+    <string name="stats_goal_badge">الهدف %1$d×</string>
+    <string name="stats_care_score_chart">نقاط العناية اليومية (0–100)</string>
+    <string name="stats_avg_score">المتوسط %1$d</string>
+    <string name="stats_retention_notice">يتم حذف الإحصائيات الأقدم من 90 يومًا تلقائيًا.</string>
+    <string name="set_daily_care_goal">الهدف اليومي للعناية</string>
+    <string name="stats_care_goal_badge">الهدف %1$d%%</string>
+    <string name="stats_goal_ex_met">تحقيق هدف التمرين</string>
+    <string name="stats_goal_care_met">تحقيق هدف العناية</string>
+    <string name="stats_avg_active_time">متوسط الاستخدام</string>
+    <string name="stats_care_formula_link">كيفية حساب نقاط العناية بالعين</string>
+    <string name="stats_care_formula_title">طريقة حساب نقاط العناية</string>
+    <string name="stats_care_formula_intro">مؤشر يومي (0–100) يجمع بين الرمش وراحة 20-20-20 وتمارين العين، بحد أقصى 100% لكل بند.</string>
+    <string name="stats_care_formula_item_blink_title">1. تذكيرات الرمش (حتى 35 نقطة)</string>
+    <string name="stats_care_formula_item_blink_desc">المرات الفعلية ÷ المتوقعة (الوقت النشط ÷ الفترة) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. راحة 20-20-20 (حتى 35 نقطة)</string>
+    <string name="stats_care_formula_item_rest_desc">المرات الفعلية ÷ المتوقعة (الوقت النشط ÷ الفترة) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. تمارين العين (حتى 30 نقطة)</string>
+    <string name="stats_care_formula_item_ex_desc">الجلسات المكتملة ÷ الهدف اليومي × 30</string>
+    <string name="stats_care_formula_example_title">مثال</string>
+    <string name="stats_care_formula_example_body">نشاط 60 دقيقة · رمش كل دقيقتين (30) · راحة كل 20 دقيقة (3) · هدف التمارين 5\n\n• 24 رمشة → (24÷30)×35 = 28.0\n• 2 راحة → (2÷3)×35 = 23.3\n• 5 تمارين → (5÷5)×30 = 30.0\n\nالمجموع: 81 نقطة (بالتقريب)</string>
 </resources>

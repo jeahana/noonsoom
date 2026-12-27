@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. Estender</string>
     <string name="convergence_card_2">2. Aproximar</string>
     <string name="convergence_card_3">3. Afastar</string>
+    <string name="home_twenty_meaning">20-20-20 significa olhar para algo a 20 pés (~6 m) por 20 segundos a cada 20 minutos.</string>
+    <string name="set_twenty_interval">Intervalo de descanso</string>
+    <string name="set_cat_blink">Piscar</string>
+    <string name="home_metric_twenty">Descanso longe</string>
+    <string name="set_daily_exercise_goal">Meta diária de exercícios</string>
+    <string name="stats_protection_rate">Proteção</string>
+    <string name="stats_daily_exercise_chart">Exercícios diários</string>
+    <string name="stats_goal_badge">Meta %1$d×</string>
+    <string name="stats_care_score_chart">Pontuação diária (0–100)</string>
+    <string name="stats_avg_score">Média %1$d</string>
+    <string name="stats_retention_notice">Estatísticas com mais de 90 dias são excluídas automaticamente.</string>
+    <string name="set_daily_care_goal">Meta diária de cuidado</string>
+    <string name="stats_care_goal_badge">Meta %1$d%%</string>
+    <string name="stats_goal_ex_met">Meta exercícios</string>
+    <string name="stats_goal_care_met">Meta cuidado</string>
+    <string name="stats_avg_active_time">Uso diário méd.</string>
+    <string name="stats_care_formula_link">Como a pontuação é calculada</string>
+    <string name="stats_care_formula_title">Fórmula da pontuação ocular</string>
+    <string name="stats_care_formula_intro">Índice diário (0–100) que combina piscadas, pausas 20-20-20 e exercícios. Cada item tem limite de 100%.</string>
+    <string name="stats_care_formula_item_blink_title">1. Lembretes de piscada (máx. 35 pts)</string>
+    <string name="stats_care_formula_item_blink_desc">Piscadas ÷ esperado (tempo ativo ÷ intervalo) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. Pausa 20-20-20 (máx. 35 pts)</string>
+    <string name="stats_care_formula_item_rest_desc">Pausas ÷ esperado (tempo ativo ÷ intervalo) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. Exercícios oculares (máx. 30 pts)</string>
+    <string name="stats_care_formula_item_ex_desc">Sessões concluídas ÷ meta diária × 30</string>
+    <string name="stats_care_formula_example_title">Exemplo</string>
+    <string name="stats_care_formula_example_body">60 min ativos · piscada 2 min (30) · pausa 20 min (3) · meta 5 exercícios\n\n• 24 piscadas → (24÷30)×35 = 28,0 pts\n• 2 pausas → (2÷3)×35 = 23,3 pts\n• 5 exercícios → (5÷5)×30 = 30,0 pts\n\nTotal: 81 pts (arredondado)</string>
 </resources>

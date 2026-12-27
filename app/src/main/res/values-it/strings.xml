@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. Estendi</string>
     <string name="convergence_card_2">2. Avvicina</string>
     <string name="convergence_card_3">3. Allontana</string>
+    <string name="home_twenty_meaning">20-20-20 significa guardare a 20 piedi (~6 m) di distanza per 20 secondi ogni 20 minuti.</string>
+    <string name="set_twenty_interval">Intervallo di pausa</string>
+    <string name="set_cat_blink">Ammiccamento</string>
+    <string name="home_metric_twenty">Pausa lontano</string>
+    <string name="set_daily_exercise_goal">Obiettivo giornaliero esercizi</string>
+    <string name="stats_protection_rate">Protezione</string>
+    <string name="stats_daily_exercise_chart">Esercizi giornalieri</string>
+    <string name="stats_goal_badge">Obiettivo %1$d×</string>
+    <string name="stats_care_score_chart">Punteggio giornaliero (0–100)</string>
+    <string name="stats_avg_score">Media %1$d pt</string>
+    <string name="stats_retention_notice">Le statistiche oltre i 90 giorni vengono eliminate automaticamente.</string>
+    <string name="set_daily_care_goal">Obiettivo cura giornaliero</string>
+    <string name="stats_care_goal_badge">Obiettivo %1$d%%</string>
+    <string name="stats_goal_ex_met">Obiett. esercizi</string>
+    <string name="stats_goal_care_met">Obiett. cura</string>
+    <string name="stats_avg_active_time">Media uso/giorno</string>
+    <string name="stats_care_formula_link">Come si calcola il punteggio</string>
+    <string name="stats_care_formula_title">Formula punteggio visivo</string>
+    <string name="stats_care_formula_intro">Indice giornaliero (0–100) di ammiccamenti, pause 20-20-20 ed esercizi. Ogni voce ha un tetto del 100%.</string>
+    <string name="stats_care_formula_item_blink_title">1. Avvisi ammiccamento (max 35 pt)</string>
+    <string name="stats_care_formula_item_blink_desc">Ammiccamenti ÷ attesi (tempo attivo ÷ intervallo) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. Pausa 20-20-20 (max 35 pt)</string>
+    <string name="stats_care_formula_item_rest_desc">Pause ÷ attese (tempo attivo ÷ intervallo) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. Esercizi visivi (max 30 pt)</string>
+    <string name="stats_care_formula_item_ex_desc">Sessioni completate ÷ obiettivo giornaliero × 30</string>
+    <string name="stats_care_formula_example_title">Esempio</string>
+    <string name="stats_care_formula_example_body">60 min attivi · ammiccamento 2 min (30) · pausa 20 min (3) · obiettivo 5 esercizi\n\n• 24 ammiccamenti → (24÷30)×35 = 28,0 pt\n• 2 pause → (2÷3)×35 = 23,3 pt\n• 5 esercizi → (5÷5)×30 = 30,0 pt\n\nTotale: 81 pt (arrotondato)</string>
 </resources>

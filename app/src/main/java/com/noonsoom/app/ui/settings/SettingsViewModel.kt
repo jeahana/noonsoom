@@ -42,6 +42,18 @@ class SettingsViewModel @Inject constructor(
         preferencesRepository.setBlinkIntervalMinutes(minutes)
     }
 
+    fun setNudgeInterval(minutes: Int) = viewModelScope.launch {
+        preferencesRepository.setNudgeIntervalMinutes(minutes)
+    }
+
+    fun setDailyExerciseGoal(goal: Int) = viewModelScope.launch {
+        preferencesRepository.setDailyExerciseGoal(goal)
+    }
+
+    fun setDailyCareScoreGoal(goal: Int) = viewModelScope.launch {
+        preferencesRepository.setDailyCareScoreGoal(goal)
+    }
+
     fun setBlinkCount(count: Int) = viewModelScope.launch {
         preferencesRepository.setBlinkCount(count)
     }
@@ -60,6 +72,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setAlpha(alpha: Float) = viewModelScope.launch {
         preferencesRepository.setOverlayAlpha(alpha)
+    }
+
+    fun setTwentyRestAlpha(alpha: Float) = viewModelScope.launch {
+        preferencesRepository.setTwentyRestAlpha(alpha)
     }
 
     fun setOverlayPaddingTop(dp: Int) = viewModelScope.launch {
@@ -104,6 +120,10 @@ class SettingsViewModel @Inject constructor(
 
     fun previewOverlay() {
         overlayManager.showBlinkOverlay(config.value, isSoftNudge = false)
+    }
+
+    fun previewTwentyRest() {
+        overlayManager.showTwentyRestOverlay(config.value)
     }
 
     fun purchasePro(activity: Activity) {

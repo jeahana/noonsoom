@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.noonsoom.app.core.database.ExerciseRepository
 import com.noonsoom.app.core.datastore.UserPreferencesRepository
 import com.noonsoom.app.core.model.AppThemeMode
 import com.noonsoom.app.core.model.BlinkConfig
@@ -38,10 +39,14 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
+    @Inject lateinit var exerciseRepository: ExerciseRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch {
+            runCatching { exerciseRepository.pruneOldRecords(90) }
+        }
 
         setContent {
             val config by preferencesRepository.blinkConfigFlow

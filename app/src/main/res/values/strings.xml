@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. Reach Out</string>
     <string name="convergence_card_2">2. Pull Close</string>
     <string name="convergence_card_3">3. Push Back</string>
+    <string name="home_twenty_meaning">20-20-20 means looking at something 20 feet (~6m) away for 20 seconds every 20 minutes.</string>
+    <string name="set_twenty_interval">Rest Reminder Interval</string>
+    <string name="set_cat_blink">Eye Blink</string>
+    <string name="home_metric_twenty">Far Rest</string>
+    <string name="set_daily_exercise_goal">Daily Eye Exercise Goal</string>
+    <string name="stats_protection_rate">Protection</string>
+    <string name="stats_daily_exercise_chart">Daily Eye Exercises</string>
+    <string name="stats_goal_badge">Goal %1$d×</string>
+    <string name="stats_care_score_chart">Daily Eye Care Score (0–100)</string>
+    <string name="stats_avg_score">Avg %1$d pts</string>
+    <string name="stats_retention_notice">Statistics older than 90 days are automatically deleted.</string>
+    <string name="set_daily_care_goal">Daily Eye Care Goal</string>
+    <string name="stats_care_goal_badge">Goal %1$d%%</string>
+    <string name="stats_goal_ex_met">Exercise Goal Met</string>
+    <string name="stats_goal_care_met">Care Goal Met</string>
+    <string name="stats_avg_active_time">Daily Avg Screen</string>
+    <string name="stats_care_formula_link">How Eye Care Score is calculated</string>
+    <string name="stats_care_formula_title">Eye Care Score Formula</string>
+    <string name="stats_care_formula_intro">A daily habit score (0–100) combining your blink, 20-20-20 rest, and exercise achievement. Each item is capped at 100%.</string>
+    <string name="stats_care_formula_item_blink_title">1. Blink Nudges (max 35 pts)</string>
+    <string name="stats_care_formula_item_blink_desc">Actual blinks ÷ expected (active time ÷ blink interval) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. 20-20-20 Far Rest (max 35 pts)</string>
+    <string name="stats_care_formula_item_rest_desc">Actual rests ÷ expected (active time ÷ rest interval) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. Eye Exercises (max 30 pts)</string>
+    <string name="stats_care_formula_item_ex_desc">Completed sessions ÷ daily exercise goal × 30</string>
+    <string name="stats_care_formula_example_title">Example</string>
+    <string name="stats_care_formula_example_body">Active time 60 min · Blink interval 2 min (expected 30) · Rest interval 20 min (expected 3) · Exercise goal 5\n\n• 24 blinks → (24÷30)×35 = 28.0 pts\n• 2 far rests → (2÷3)×35 = 23.3 pts\n• 5 exercises → (5÷5)×30 = 30.0 pts\n\nTotal: 81 pts (rounded)</string>
 </resources>

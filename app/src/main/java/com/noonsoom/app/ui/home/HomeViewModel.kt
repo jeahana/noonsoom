@@ -54,7 +54,8 @@ class HomeViewModel @Inject constructor(
     fun toggleService(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setServiceEnabled(enabled)
-            if (enabled) {
+            val shouldRun = enabled || uiState.value.config.isTwentyRuleEnabled
+            if (shouldRun) {
                 UsageMonitorService.start(context)
             } else {
                 UsageMonitorService.stop(context)
@@ -65,10 +66,20 @@ class HomeViewModel @Inject constructor(
     fun toggleTwentyRule(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setTwentyRuleEnabled(enabled)
+            val shouldRun = enabled || uiState.value.config.isServiceEnabled
+            if (shouldRun) {
+                UsageMonitorService.start(context)
+            } else {
+                UsageMonitorService.stop(context)
+            }
         }
     }
 
     fun previewBlink() {
         overlayManager.showBlinkOverlay(uiState.value.config, isSoftNudge = false)
+    }
+
+    fun previewTwentyRest() {
+        overlayManager.showTwentyRestOverlay(uiState.value.config)
     }
 }

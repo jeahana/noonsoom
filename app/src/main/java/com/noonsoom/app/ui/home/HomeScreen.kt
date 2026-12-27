@@ -21,45 +21,34 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noonsoom.app.R
 import com.noonsoom.app.ui.common.OrganicCard
+import com.noonsoom.app.ui.common.OrganicInfoHint
 import com.noonsoom.app.ui.common.OrganicScreenHeader
 import com.noonsoom.app.ui.common.nameRes
 import com.noonsoom.app.ui.overlay.AnimalCharacterCanvas
-import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -72,8 +61,6 @@ fun HomeScreen(
     val charName = stringResource(state.config.animalCharacter.nameRes())
     val isActive = state.config.isServiceEnabled && !state.runtime.isPaused
     val isDark = MaterialTheme.colorScheme.background.red < 0.2f
-
-    var showTwentyPreview by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -302,7 +289,7 @@ fun HomeScreen(
                 }
 
                 FilledTonalButton(
-                    onClick = { showTwentyPreview = true },
+                    onClick = viewModel::previewTwentyRest,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp),
@@ -323,10 +310,15 @@ fun HomeScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
+
+                OrganicInfoHint(
+                    text = stringResource(R.string.home_twenty_meaning),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
-        // 4. 오늘의 요약 (3열 좌측 정렬 화이트 카드)
+        // 4. 오늘의 요약 (깜박임 유도 · 원거리 휴식 · 눈운동 완료)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -337,108 +329,17 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f)
             )
             SummaryMetricCard(
+                label = stringResource(R.string.home_metric_twenty),
+                value = stringResource(R.string.unit_times, today?.twentyRestCount ?: 0),
+                modifier = Modifier.weight(1f)
+            )
+            SummaryMetricCard(
                 label = stringResource(R.string.home_metric_exercises),
                 value = stringResource(R.string.unit_times, today?.completedExerciseCount ?: 0),
                 modifier = Modifier.weight(1f)
             )
-            SummaryMetricCard(
-                label = stringResource(R.string.home_metric_active),
-                value = stringResource(R.string.unit_min, today?.totalActiveMinutes ?: 0),
-                modifier = Modifier.weight(1f)
-            )
         }
     }
-
-    if (showTwentyPreview) {
-        TwentyRulePreviewDialog(
-            onStartCue = {
-                viewModel.haptic.pulseSingle()
-                viewModel.sound.playSoftLowCue()
-            },
-            onFinishCue = {
-                viewModel.haptic.pulseSingle()
-                viewModel.sound.playSoftHighCue()
-            },
-            onDismiss = { showTwentyPreview = false }
-        )
-    }
-}
-
-@Composable
-private fun TwentyRulePreviewDialog(
-    onStartCue: () -> Unit,
-    onFinishCue: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    var secondsLeft by remember { mutableIntStateOf(20) }
-    val isDone = secondsLeft == 0
-
-    val view = LocalView.current
-    DisposableEffect(view, isDone) {
-        view.keepScreenOn = !isDone
-        onDispose { view.keepScreenOn = false }
-    }
-
-    LaunchedEffect(Unit) {
-        onStartCue()
-        while (secondsLeft > 0) {
-            delay(1000L)
-            secondsLeft--
-        }
-        onFinishCue()
-        delay(500L)
-        onDismiss()
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.Rounded.Timer,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(R.string.home_twenty_title),
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = if (isDone) {
-                        stringResource(R.string.home_twenty_done)
-                    } else {
-                        stringResource(R.string.home_twenty_desc)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.unit_sec, secondsLeft),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                LinearProgressIndicator(
-                    progress = { ((20 - secondsLeft) / 20f).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_close), fontWeight = FontWeight.Bold)
-            }
-        }
-    )
 }
 
 @Composable

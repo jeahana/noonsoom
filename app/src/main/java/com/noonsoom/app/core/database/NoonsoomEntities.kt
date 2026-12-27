@@ -20,5 +20,6 @@ data class DailyUsageEntity(
     val date: String, // YYYY-MM-DD
     val totalActiveMinutes: Int = 0,
     val blinkTriggerCount: Int = 0,
+    val twentyRestCount: Int = 0,
     val completedExerciseCount: Int = 0
 )

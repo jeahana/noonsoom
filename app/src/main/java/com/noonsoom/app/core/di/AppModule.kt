@@ -2,6 +2,8 @@ package com.noonsoom.app.core.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.noonsoom.app.core.database.DailyUsageDao
 import com.noonsoom.app.core.database.ExerciseSessionDao
 import com.noonsoom.app.core.database.NoonsoomDatabase
@@ -11,6 +13,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+
+private val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE daily_usage ADD COLUMN twentyRestCount INTEGER NOT NULL DEFAULT 0")
+    }
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -23,7 +31,9 @@ object AppModule {
             context,
             NoonsoomDatabase::class.java,
             "noonsoom.db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideExerciseSessionDao(db: NoonsoomDatabase): ExerciseSessionDao = db.exerciseSessionDao()

@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. 伸ばす</string>
     <string name="convergence_card_2">2. 近づける</string>
     <string name="convergence_card_3">3. 離す</string>
+    <string name="home_twenty_meaning">20-20-20とは「20分ごとに、20フィート（約6m）先を、20秒間見つめる」という意味です。</string>
+    <string name="set_twenty_interval">休息間隔</string>
+    <string name="set_cat_blink">まばたき</string>
+    <string name="home_metric_twenty">遠距離休息</string>
+    <string name="set_daily_exercise_goal">1日の目の運動目標</string>
+    <string name="stats_protection_rate">目の保護率</string>
+    <string name="stats_daily_exercise_chart">日別の目の運動回数</string>
+    <string name="stats_goal_badge">目標 %1$d回</string>
+    <string name="stats_care_score_chart">日別アイケアスコア (0〜100)</string>
+    <string name="stats_avg_score">平均 %1$d点</string>
+    <string name="stats_retention_notice">90日を超えた統計データは自動的に削除されます。</string>
+    <string name="set_daily_care_goal">日別アイケア目標</string>
+    <string name="stats_care_goal_badge">目標 %1$d%%</string>
+    <string name="stats_goal_ex_met">運動目標達成</string>
+    <string name="stats_goal_care_met">ケア目標達成</string>
+    <string name="stats_avg_active_time">1日平均使用時間</string>
+    <string name="stats_care_formula_link">アイケアスコアの計算式</string>
+    <string name="stats_care_formula_title">アイケアスコアの計算方法</string>
+    <string name="stats_care_formula_intro">1日の目のケア習慣を0〜100点で表した指標です。各項目は最大100%まで反映されます。</string>
+    <string name="stats_care_formula_item_blink_title">1. まばたき誘導（最大35点）</string>
+    <string name="stats_care_formula_item_blink_desc">推奨回数（アクティブ時間÷周期）に対する達成率 × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. 20-20-20 遠距離休憩（最大35点）</string>
+    <string name="stats_care_formula_item_rest_desc">推奨回数（アクティブ時間÷休憩周期）に対する達成率 × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. 目の運動（最大30点）</string>
+    <string name="stats_care_formula_item_ex_desc">1日の運動目標回数に対する達成率 × 30</string>
+    <string name="stats_care_formula_example_title">計算例</string>
+    <string name="stats_care_formula_example_body">アクティブ60分・まばたき2分(推奨30回)・休憩20分(推奨3回)・運動目標5回の場合\n\n• まばたき24回 → (24÷30)×35 = 28.0点\n• 遠距離休憩2回 → (2÷3)×35 = 23.3点\n• 目の運動5回 → (5÷5)×30 = 30.0点\n\n合計：81点（四捨五入）</string>
 </resources>

@@ -72,7 +72,7 @@ class UsageMonitorService : LifecycleService() {
             preferencesRepository.blinkConfigFlow.collectLatest { config ->
                 val languageChanged = currentConfig.appLanguage != config.appLanguage
                 currentConfig = config
-                if (!config.isServiceEnabled) {
+                if (!config.isServiceEnabled && !config.isTwentyRuleEnabled) {
                     stopSelf()
                 } else if (languageChanged) {
                     updateNotification()
@@ -146,38 +146,45 @@ class UsageMonitorService : LifecycleService() {
         tickJob = lifecycleScope.launch {
             while (isActive) {
                 delay(1000L)
-                if (!isScreenInteractive || isPaused || !currentConfig.isServiceEnabled) {
+                val anyCareEnabled = currentConfig.isServiceEnabled || currentConfig.isTwentyRuleEnabled
+                if (!isScreenInteractive || isPaused || !anyCareEnabled) {
                     continue
                 }
 
                 continuousSeconds++
-                secondsSinceLastBlink++
-                secondsSinceLastNudge++
+                if (currentConfig.isServiceEnabled) secondsSinceLastBlink++
+                if (currentConfig.isTwentyRuleEnabled) secondsSinceLastNudge++
                 runtimeState.update { it.copy(continuousActiveSeconds = continuousSeconds) }
 
                 if (continuousSeconds % 60 == 0) {
                     exerciseRepository.addActiveMinutes(1)
                 }
 
-                val nudgeIntervalSec = currentConfig.nudgeIntervalMinutes.coerceAtLeast(5) * 60
+                val nudgeIntervalSec = currentConfig.nudgeIntervalMinutes.coerceAtLeast(2) * 60
                 val blinkIntervalSec = currentConfig.blinkIntervalMinutes.coerceAtLeast(1) * 60
 
                 if (currentConfig.isTwentyRuleEnabled && secondsSinceLastNudge >= nudgeIntervalSec) {
                     secondsSinceLastNudge = 0
+                    triggerTwentyRestIfAllowed()
+                } else if (currentConfig.isServiceEnabled && secondsSinceLastBlink >= blinkIntervalSec) {
                     secondsSinceLastBlink = 0
-                    triggerOverlayIfAllowed(isSoftNudge = true)
-                } else if (secondsSinceLastBlink >= blinkIntervalSec) {
-                    secondsSinceLastBlink = 0
-                    triggerOverlayIfAllowed(isSoftNudge = false)
+                    triggerOverlayIfAllowed()
                 }
             }
         }
     }
 
-    private suspend fun triggerOverlayIfAllowed(isSoftNudge: Boolean) {
+    private suspend fun triggerOverlayIfAllowed() {
         if (isInCall() || isWithinDndNow() || !overlayManager.canDrawOverlays()) return
-        overlayManager.showBlinkOverlay(currentConfig, isSoftNudge = isSoftNudge)
+        if (overlayManager.isTwentyOverlayShowing()) return
+        overlayManager.showBlinkOverlay(currentConfig, isSoftNudge = false)
         exerciseRepository.incrementBlinkTrigger()
+    }
+
+    private suspend fun triggerTwentyRestIfAllowed() {
+        if (isInCall() || isWithinDndNow() || !overlayManager.canDrawOverlays()) return
+        overlayManager.showTwentyRestOverlay(currentConfig)
+        exerciseRepository.incrementTwentyRestCount()
     }
 
     private fun isInCall(): Boolean {

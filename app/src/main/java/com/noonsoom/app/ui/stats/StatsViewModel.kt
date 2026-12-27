@@ -9,6 +9,7 @@ import com.noonsoom.app.core.database.DailyUsageEntity
 import com.noonsoom.app.core.database.ExerciseRepository
 import com.noonsoom.app.core.database.ExerciseSessionEntity
 import com.noonsoom.app.core.datastore.UserPreferencesRepository
+import com.noonsoom.app.core.model.BlinkConfig
 import com.noonsoom.app.core.model.ExerciseType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -26,8 +26,10 @@ data class StatsUiState(
     val selectedFilter: ExerciseType? = null, // null = 전체
     val dailyUsage: List<DailyUsageEntity> = emptyList(),
     val sessions: List<ExerciseSessionEntity> = emptyList(),
-    val isProUnlocked: Boolean = false
-)
+    val config: BlinkConfig = BlinkConfig()
+) {
+    val isProUnlocked: Boolean get() = config.isProUnlocked
+}
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
@@ -47,9 +49,9 @@ class StatsViewModel @Inject constructor(
         selectedFilter,
         selectedDays.flatMapLatest { exerciseRepository.observeDailyUsage(it) },
         selectedDays.flatMapLatest { exerciseRepository.observeSessionsSinceDays(it) },
-        preferencesRepository.blinkConfigFlow.map { it.isProUnlocked }
-    ) { days, filter, daily, allSessions, isPro ->
-        val effectiveDays = if (!isPro && days > 7) 7 else days
+        preferencesRepository.blinkConfigFlow
+    ) { days, filter, daily, allSessions, config ->
+        val effectiveDays = if (!config.isProUnlocked && days > 7) 7 else days
         val filtered = if (filter == null) {
             allSessions
         } else {
@@ -60,7 +62,7 @@ class StatsViewModel @Inject constructor(
             selectedFilter = filter,
             dailyUsage = daily,
             sessions = filtered,
-            isProUnlocked = isPro
+            config = config
         )
     }.stateIn(
         scope = viewModelScope,

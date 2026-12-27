@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. Estirar</string>
     <string name="convergence_card_2">2. Acercar</string>
     <string name="convergence_card_3">3. Alejar</string>
+    <string name="home_twenty_meaning">20-20-20 significa mirar a 20 pies (~6 m) de distancia durante 20 segundos cada 20 minutos.</string>
+    <string name="set_twenty_interval">Intervalo de descanso</string>
+    <string name="set_cat_blink">Parpadeo</string>
+    <string name="home_metric_twenty">Descanso lejos</string>
+    <string name="set_daily_exercise_goal">Meta diaria de ejercicios</string>
+    <string name="stats_protection_rate">Protección</string>
+    <string name="stats_daily_exercise_chart">Ejercicios diarios</string>
+    <string name="stats_goal_badge">Meta %1$d×</string>
+    <string name="stats_care_score_chart">Puntuación diaria (0–100)</string>
+    <string name="stats_avg_score">Prom. %1$d</string>
+    <string name="stats_retention_notice">Las estadísticas mayores a 90 días se eliminan automáticamente.</string>
+    <string name="set_daily_care_goal">Meta diaria de cuidado</string>
+    <string name="stats_care_goal_badge">Meta %1$d%%</string>
+    <string name="stats_goal_ex_met">Meta ejercicios</string>
+    <string name="stats_goal_care_met">Meta cuidado</string>
+    <string name="stats_avg_active_time">Uso diario prom.</string>
+    <string name="stats_care_formula_link">Cómo se calcula la puntuación</string>
+    <string name="stats_care_formula_title">Fórmula de puntuación visual</string>
+    <string name="stats_care_formula_intro">Índice diario (0–100) que combina parpadeos, descansos 20-20-20 y ejercicios. Cada apartado tiene un tope del 100%.</string>
+    <string name="stats_care_formula_item_blink_title">1. Avisos de parpadeo (máx. 35 pts)</string>
+    <string name="stats_care_formula_item_blink_desc">Parpadeos ÷ esperados (tiempo activo ÷ intervalo) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. Descanso 20-20-20 (máx. 35 pts)</string>
+    <string name="stats_care_formula_item_rest_desc">Descansos ÷ esperados (tiempo activo ÷ intervalo) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. Ejercicios visuales (máx. 30 pts)</string>
+    <string name="stats_care_formula_item_ex_desc">Sesiones completadas ÷ objetivo diario × 30</string>
+    <string name="stats_care_formula_example_title">Ejemplo</string>
+    <string name="stats_care_formula_example_body">60 min activos · parpadeo cada 2 min (30) · descanso cada 20 min (3) · meta 5 ejercicios\n\n• 24 parpadeos → (24÷30)×35 = 28.0 pts\n• 2 descansos → (2÷3)×35 = 23.3 pts\n• 5 ejercicios → (5÷5)×30 = 30.0 pts\n\nTotal: 81 pts (redondeado)</string>
 </resources>

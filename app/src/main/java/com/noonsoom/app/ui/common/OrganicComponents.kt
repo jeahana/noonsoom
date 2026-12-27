@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Adjust
 import androidx.compose.material.icons.rounded.CenterFocusStrong
@@ -392,6 +393,40 @@ fun OrganicPillChip(
             color = textColor,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
             maxLines = 1
+        )
+    }
+}
+
+/**
+ * 안내 문구 앞에 Outlined Info 아이콘을 붙여 통일감 있게 표시하는 힌트 행.
+ */
+@Composable
+fun OrganicInfoHint(
+    text: String,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = if (centered) {
+            Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+        } else {
+            Arrangement.spacedBy(6.dp)
+        },
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(15.dp)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

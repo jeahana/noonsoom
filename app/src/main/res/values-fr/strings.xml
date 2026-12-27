@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. Tendre</string>
     <string name="convergence_card_2">2. Rapprocher</string>
     <string name="convergence_card_3">3. Éloigner</string>
+    <string name="home_twenty_meaning">20-20-20 signifie regarder à 20 pieds (~6 m) pendant 20 secondes toutes les 20 minutes.</string>
+    <string name="set_twenty_interval">Intervalle de pause</string>
+    <string name="set_cat_blink">Clignement</string>
+    <string name="home_metric_twenty">Pause loin</string>
+    <string name="set_daily_exercise_goal">Objectif quotidien d\'exercices</string>
+    <string name="stats_protection_rate">Protection</string>
+    <string name="stats_daily_exercise_chart">Exercices quotidiens</string>
+    <string name="stats_goal_badge">Objectif %1$d×</string>
+    <string name="stats_care_score_chart">Score quotidien (0–100)</string>
+    <string name="stats_avg_score">Moy. %1$d pts</string>
+    <string name="stats_retention_notice">Les statistiques de plus de 90 jours sont supprimées automatiquement.</string>
+    <string name="set_daily_care_goal">Objectif quotidien de soin</string>
+    <string name="stats_care_goal_badge">Objectif %1$d%%</string>
+    <string name="stats_goal_ex_met">Obj. exercices</string>
+    <string name="stats_goal_care_met">Obj. soin</string>
+    <string name="stats_avg_active_time">Moy. écran/jour</string>
+    <string name="stats_care_formula_link">Calcul du score oculaire</string>
+    <string name="stats_care_formula_title">Formule du score oculaire</string>
+    <string name="stats_care_formula_intro">Score quotidien (0–100) combinant clignements, pauses 20-20-20 et exercices. Chaque critère est plafonné à 100%.</string>
+    <string name="stats_care_formula_item_blink_title">1. Rappels de clignement (max 35 pts)</string>
+    <string name="stats_care_formula_item_blink_desc">Clignements ÷ attendus (temps actif ÷ intervalle) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. Pause 20-20-20 (max 35 pts)</string>
+    <string name="stats_care_formula_item_rest_desc">Pauses ÷ attendues (temps actif ÷ intervalle) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. Exercices oculaires (max 30 pts)</string>
+    <string name="stats_care_formula_item_ex_desc">Séances réalisées ÷ objectif quotidien × 30</string>
+    <string name="stats_care_formula_example_title">Exemple</string>
+    <string name="stats_care_formula_example_body">60 min actives · clignement 2 min (30) · pause 20 min (3) · objectif 5 exercices\n\n• 24 clignements → (24÷30)×35 = 28,0 pts\n• 2 pauses → (2÷3)×35 = 23,3 pts\n• 5 exercices → (5÷5)×30 = 30,0 pts\n\nTotal : 81 pts (arrondi)</string>
 </resources>

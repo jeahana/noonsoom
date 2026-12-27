@@ -201,4 +201,31 @@
     <string name="convergence_card_1">1. Strecken</string>
     <string name="convergence_card_2">2. Heranziehen</string>
     <string name="convergence_card_3">3. Wegschieben</string>
+    <string name="home_twenty_meaning">20-20-20 bedeutet: alle 20 Minuten für 20 Sekunden auf ein Ziel in 20 Fuß (~6 m) Entfernung schauen.</string>
+    <string name="set_twenty_interval">Pausenintervall</string>
+    <string name="set_cat_blink">Blinzeln</string>
+    <string name="home_metric_twenty">Fernblick</string>
+    <string name="set_daily_exercise_goal">Tägliches Übungsziel</string>
+    <string name="stats_protection_rate">Schutzrate</string>
+    <string name="stats_daily_exercise_chart">Tägliche Augenübungen</string>
+    <string name="stats_goal_badge">Ziel %1$d×</string>
+    <string name="stats_care_score_chart">Täglicher Augen-Score (0–100)</string>
+    <string name="stats_avg_score">Ø %1$d Pkt.</string>
+    <string name="stats_retention_notice">Statistiken älter als 90 Tage werden automatisch gelöscht.</string>
+    <string name="set_daily_care_goal">Tägliches Pflegeziel</string>
+    <string name="stats_care_goal_badge">Ziel %1$d%%</string>
+    <string name="stats_goal_ex_met">Übungsziel err.</string>
+    <string name="stats_goal_care_met">Pflegeziel err.</string>
+    <string name="stats_avg_active_time">Ø Nutzung/Tag</string>
+    <string name="stats_care_formula_link">Berechnung des Augen-Scores</string>
+    <string name="stats_care_formula_title">Augen-Score Formel</string>
+    <string name="stats_care_formula_intro">Täglicher Gewohnheitswert (0–100) aus Blinzeln, 20-20-20-Pausen und Übungen. Jeder Bereich ist auf 100% begrenzt.</string>
+    <string name="stats_care_formula_item_blink_title">1. Blinzel-Hinweise (max. 35 Pkt.)</string>
+    <string name="stats_care_formula_item_blink_desc">Blinzeln ÷ Soll (Aktivzeit ÷ Intervall) × 35</string>
+    <string name="stats_care_formula_item_rest_title">2. 20-20-20-Fernpause (max. 35 Pkt.)</string>
+    <string name="stats_care_formula_item_rest_desc">Pausen ÷ Soll (Aktivzeit ÷ Pausenintervall) × 35</string>
+    <string name="stats_care_formula_item_ex_title">3. Augenübungen (max. 30 Pkt.)</string>
+    <string name="stats_care_formula_item_ex_desc">Absolvierte Übungen ÷ Tagesziel × 30</string>
+    <string name="stats_care_formula_example_title">Beispiel</string>
+    <string name="stats_care_formula_example_body">60 Min. aktiv · Blinzeln alle 2 Min. (30) · Pause alle 20 Min. (3) · Übungsziel 5\n\n• 24 Blinzeln → (24÷30)×35 = 28,0 Pkt.\n• 2 Pausen → (2÷3)×35 = 23,3 Pkt.\n• 5 Übungen → (5÷5)×30 = 30,0 Pkt.\n\nGesamt: 81 Pkt. (gerundet)</string>
 </resources>

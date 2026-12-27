@@ -86,6 +86,14 @@ class ExerciseRepository @Inject constructor(
         )
     }
 
+    suspend fun incrementTwentyRestCount() {
+        val key = todayKey()
+        val existing = dailyUsageDao.getByDate(key) ?: DailyUsageEntity(date = key)
+        dailyUsageDao.upsert(
+            existing.copy(twentyRestCount = existing.twentyRestCount + 1)
+        )
+    }
+
     suspend fun addActiveMinutes(minutes: Int) {
         if (minutes <= 0) return
         val key = todayKey()
@@ -93,5 +101,13 @@ class ExerciseRepository @Inject constructor(
         dailyUsageDao.upsert(
             existing.copy(totalActiveMinutes = existing.totalActiveMinutes + minutes)
         )
+    }
+
+    /** 90일(기본값) 초과 통계 데이터 자동 삭제 */
+    suspend fun pruneOldRecords(retentionDays: Int = 90) {
+        val cutoffDate = LocalDate.now().minusDays(retentionDays.toLong()).format(dateFormatter)
+        val cutoffMillis = System.currentTimeMillis() - retentionDays.toLong() * 24L * 60L * 60L * 1000L
+        dailyUsageDao.deleteOlderThan(cutoffDate)
+        sessionDao.deleteOlderThan(cutoffMillis)
     }
 }
